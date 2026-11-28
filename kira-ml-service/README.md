@@ -40,6 +40,12 @@ Atau latih di **Kaggle (GPU)** memakai notebook `train_chili.ipynb` di folder in
 Notebook hanya memakai dataset cabai dan menyimpan bundle
 `{model, xgb, le, classes}`.
 
+Notebook juga menghasilkan artefak siap paper: 8 figure 300 dpi (distribusi kelas,
+contoh citra, resolusi, t-SNE, perbandingan model, kurva belajar XGBoost,
+confusion matrix, metrik per kelas), `metrics.csv`, `per_class_metrics.csv`,
+`classification_report.txt`, `run_config.json`, dan semuanya di-*zip* menjadi
+`paper_artifacts.zip`.
+
 Langkah Kaggle:
 
 1. **Create → Notebook**, lalu **File → Import Notebook** → upload
