@@ -1,5 +1,15 @@
 ESP32CAMVision/build/
 
+# Firmware lokal — berisi DEVICE_TOKEN, ROBOFLOW_API_KEY, dan WIFI_PASS.
+# Jangan pernah di-commit; simpan hanya di mesin pengembang.
+ESP32CAMVision/*.ino
+ESP32DevController/*.ino
+
+# File environment berisi kredensial.
+kira-ml-service/.env
+kira-server/.env
+kira-web/.env.local
+
 # Python caches / local data
 __pycache__/
 *.pyc
