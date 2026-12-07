@@ -5,8 +5,10 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import {
   Activity,
-  ArrowDownToLine,
-  ArrowUpToLine,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   Bot,
   Camera,
   FileJson,
@@ -16,18 +18,17 @@ import {
   Power,
   PowerOff,
   Radar,
-  RotateCcw,
-  RotateCw,
   ScanEye,
   ShieldAlert,
-  SlidersHorizontal,
+  Smartphone,
   Square,
   Trash2,
   Upload,
 } from "lucide-react";
 import { useRobot } from "@/context/RobotContext";
 import AnalogStick from "@/components/controller/AnalogStick";
-import ServoControl from "@/components/controller/ServoControl";
+import ProbeControl from "@/components/controller/ProbeControl";
+import RobotSchematic from "@/components/controller/RobotSchematic";
 import ProximityMeter from "@/components/ProximityMeter";
 import { describeCommand } from "@/lib/format";
 import {
@@ -39,6 +40,7 @@ import {
 } from "@/lib/robot-client";
 import type { CamStatus } from "@/lib/cam";
 import type {
+  CameraDir,
   MappingPayload,
   MoveDir,
   RobotCommand,
@@ -51,20 +53,14 @@ interface LogEntry {
   time: string;
 }
 
-/** Ambang "bahaya" HC-SR04 depan di firmware. */
+/** Ambang "bahaya" HC-SR04 (sama dengan OBSTACLE_CM di firmware). */
 const OBSTACLE_CM = 20;
-/** Ambang aman HC-SR04 belakang (robot berhenti mundur). */
-const REAR_STOP_CM = 20;
-
-/** Tiga servo PCA9685; tiap kanal dikontrol terpisah. */
-const SERVO_CHANNELS = [
-  { key: "ch0", index: 0, label: "CH0 · kamera naik/turun" },
-  { key: "ch1", index: 1, label: "CH1 · kamera kiri/kanan" },
-  { key: "ch2", index: 2, label: "CH2 · probe tanah" },
-] as const;
 
 const rangeStyle = (value: number): CSSProperties =>
   ({ "--range-progress": `${(value / 180) * 100}%` }) as CSSProperties;
+
+const clampAngle = (value: number) =>
+  Math.min(180, Math.max(0, Math.round(value)));
 
 export default function ControllerPage() {
   const { status, send, telemetry } = useRobot();
@@ -78,6 +74,7 @@ export default function ControllerPage() {
   const [mappingMsg, setMappingMsg] = useState<string | null>(null);
   const mappingInput = useRef<HTMLInputElement>(null);
   const modeAt = useRef(0);
+  const servoAt = useRef(0);
   const lastMoveDir = useRef<MoveDir | null>(null);
   const lastMoveLogAt = useRef(0);
   const connected = status === "connected";
@@ -88,6 +85,9 @@ export default function ControllerPage() {
   const [powerWait, setPowerWait] = useState<boolean | null>(null);
   const robotOn = camPower?.power ?? telemetry?.robotPower ?? false;
   const camOnline = !!telemetry?.camOnline || camPower !== null;
+
+  const motorLeft = telemetry?.motorLeft ?? telemetry?.motor ?? 0;
+  const motorRight = telemetry?.motorRight ?? telemetry?.motor ?? 0;
 
   useEffect(() => {
     if (!connected) return;
@@ -128,26 +128,34 @@ export default function ControllerPage() {
   useEffect(() => {
     if (!connected) return;
     let alive = true;
-    fetchMapping()
-      .then((data) => {
-        if (alive) setMapping(data);
-      })
-      .catch(() => {});
-    const off = robotClient.onMessage((msg) => {
-      if (msg.type !== "mapping_updated") return;
-      // Ambil ulang lewat REST supaya file besar tidak ikut disiarkan ke
-      // semua dashboard. 204 berarti mapping sudah dihapus.
+    const refresh = () => {
       fetchMapping()
         .then((data) => {
           if (alive) setMapping(data);
         })
         .catch(() => {});
+    };
+    refresh();
+    const off = robotClient.onMessage((msg) => {
+      if (msg.type === "mapping_updated") refresh();
     });
     return () => {
       alive = false;
       off();
     };
   }, [connected]);
+
+  // Sinkronkan sudut servo dari telemetry, kecuali sesaat setelah user
+  // menggeser slider supaya posisi tidak "berkedip".
+  useEffect(() => {
+    if (!telemetry) return;
+    if (Date.now() - servoAt.current < 1500) return;
+    setAngles([
+      clampAngle(telemetry.ch0),
+      clampAngle(telemetry.ch1),
+      clampAngle(telemetry.ch2),
+    ]);
+  }, [telemetry]);
 
   // Hentikan indikator "menunggu" saat status relay sudah sesuai perintah (atau 6 dtk)
   useEffect(() => {
@@ -168,7 +176,10 @@ export default function ControllerPage() {
         timeZone: "Asia/Jakarta",
       });
       setLog((prev) =>
-        [{ id: Date.now() + Math.random(), text: describeCommand(cmd), time }, ...prev].slice(0, 8)
+        [
+          { id: Date.now() + Math.random(), text: describeCommand(cmd), time },
+          ...prev,
+        ].slice(0, 8)
       );
     },
     [send]
@@ -210,9 +221,13 @@ export default function ControllerPage() {
     try {
       await deleteMapping();
       setMapping(null);
-      setMappingMsg("Mapping dihapus. Mode otomatis kembali memakai patroli ultrasonik.");
+      setMappingMsg(
+        "Mapping dihapus. Mode otomatis kembali memakai patroli ultrasonik."
+      );
     } catch (e) {
-      setMappingMsg(e instanceof Error ? e.message : "Gagal menghapus mapping.");
+      setMappingMsg(
+        e instanceof Error ? e.message : "Gagal menghapus mapping."
+      );
     } finally {
       setMappingBusy(false);
     }
@@ -228,6 +243,34 @@ export default function ControllerPage() {
       lastMoveDir.current = dir;
       if (shouldLog) lastMoveLogAt.current = now;
       dispatch({ type: "move", dir, speed }, shouldLog);
+    },
+    [dispatch]
+  );
+
+  const setAngle = useCallback((index: 0 | 1 | 2, value: number) => {
+    const next = clampAngle(value);
+    setAngles((prev) => {
+      const out: [number, number, number] = [...prev];
+      out[index] = next;
+      return out;
+    });
+  }, []);
+
+  const commitAngle = useCallback(
+    (index: 0 | 1 | 2, value: number) => {
+      servoAt.current = Date.now();
+      const next = clampAngle(value);
+      if (index === 0) dispatch({ type: "servo", ch0: next });
+      else if (index === 1) dispatch({ type: "servo", ch1: next });
+      else dispatch({ type: "servo", ch2: next });
+    },
+    [dispatch]
+  );
+
+  const stepCamera = useCallback(
+    (dir: CameraDir) => {
+      servoAt.current = Date.now();
+      dispatch({ type: "camera", dir });
     },
     [dispatch]
   );
@@ -275,7 +318,7 @@ export default function ControllerPage() {
         className="pointer-events-none absolute -right-32 top-40 size-[380px] rounded-full bg-gold/10 blur-[130px]"
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-10">
+      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-8 sm:pt-10">
         <header>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
@@ -284,6 +327,10 @@ export default function ControllerPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-olive-300/30 bg-olive-500/15 px-2.5 py-1 text-[11px] font-semibold text-olive-200">
               <Activity className="size-3.5" aria-hidden="true" />
               Siap dikendalikan
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-cream/55">
+              <Smartphone className="size-3.5 text-gold" aria-hidden="true" />
+              Kokpit landscape
             </span>
           </div>
           <h1 className="mt-2 font-display text-3xl font-bold text-cream sm:text-4xl">
@@ -296,7 +343,223 @@ export default function ControllerPage() {
           </p>
         </header>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-gold/20 bg-gold/[0.07] px-4 py-3 text-xs leading-relaxed text-gold-light sm:hidden">
+          <Smartphone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            Putar HP ke mode <strong>landscape</strong> agar tuas motor dan
+            panel servo tanah tampil berdampingan seperti kokpit.
+          </p>
+        </div>
+
+        <section className="mt-6 overflow-hidden rounded-[2rem] border border-olive-300/15 bg-gradient-to-br from-olive-900/85 via-ink/75 to-ink/95 shadow-[0_30px_90px_-50px_rgba(0,0,0,0.95)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
+                <Bot className="size-5 text-gold" aria-hidden="true" />
+                Kokpit kendali
+              </h2>
+              <p className="mt-0.5 text-sm text-cream/50">
+                Motor di kiri, servo tanah di kanan, visual robot di tengah.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                  autoActive
+                    ? "border-gold/40 bg-gold/10 text-gold-light"
+                    : "border-olive-300/30 bg-olive-500/15 text-olive-200"
+                }`}
+              >
+                {autoActive ? (
+                  <Bot className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Hand className="size-3.5" aria-hidden="true" />
+                )}
+                {autoActive ? "Otomatis" : "Manual"}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                  robotOn
+                    ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
+                    : "border-alert/30 bg-alert/10 text-red-300"
+                }`}
+              >
+                <Power className="size-3.5" aria-hidden="true" />
+                {robotOn ? "Daya ON" : "Daya OFF"}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.2fr)_minmax(0,0.92fr)]">
+            {/* Tuas motor */}
+            <div className="order-1 flex flex-col rounded-2xl border border-white/[0.07] bg-ink/35 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold text-cream">
+                  Gerak motor
+                </h3>
+                <span className="hidden rounded-full border border-white/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
+                  L298N · 2 motor
+                </span>
+              </div>
+              <div className="mt-3 flex flex-1 flex-col items-center justify-center">
+                <AnalogStick onMove={onMove} disabled={autoActive} />
+              </div>
+            </div>
+
+            {/* Visual robot */}
+            <div className="order-3 rounded-2xl border border-white/[0.07] bg-ink/35 p-4 sm:col-span-2 md:order-2 md:col-span-1">
+              <RobotSchematic
+                left={motorLeft}
+                right={motorRight}
+                frontDistance={telemetry?.distance}
+                frontValid={telemetry?.distanceValid}
+                rearDistance={telemetry?.rearDistance}
+                rearValid={telemetry?.rearDistanceValid}
+                probeAngle={angles[2]}
+                cameraTilt={angles[0]}
+                cameraPan={angles[1]}
+                mode={mode}
+                power={robotOn}
+                autoState={telemetry?.autoState}
+              />
+            </div>
+
+            {/* Servo kamera + probe tanah */}
+            <div className="order-2 flex flex-col rounded-2xl border border-white/[0.07] bg-ink/35 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold text-cream">
+                  Servo &amp; probe
+                </h3>
+                <span className="hidden rounded-full border border-white/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
+                  PCA9685
+                </span>
+              </div>
+
+              <div className="mt-4">
+                <ProbeControl
+                  value={angles[2]}
+                  onChange={(angle) => setAngle(2, angle)}
+                  onCommit={(angle) => commitAngle(2, angle)}
+                  disabled={autoActive}
+                />
+              </div>
+
+              <div className="mt-4 space-y-4 border-t border-white/[0.07] pt-4">
+                <div>
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="whitespace-nowrap font-medium text-cream/70">
+                      Kamera naik/turun
+                      <span className="ml-1 font-mono text-[10px] text-cream/35">
+                        CH0
+                      </span>
+                    </span>
+                    <span className="font-mono font-semibold text-gold">
+                      {angles[0]}°
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={180}
+                    step={1}
+                    value={angles[0]}
+                    disabled={autoActive}
+                    onChange={(e) => setAngle(0, Number(e.target.value))}
+                    onPointerUp={(e) =>
+                      commitAngle(0, Number(e.currentTarget.value))
+                    }
+                    onKeyUp={(e) => commitAngle(0, Number(e.currentTarget.value))}
+                    style={rangeStyle(angles[0])}
+                    className="mt-2 w-full cursor-pointer disabled:opacity-40"
+                    aria-label="Sudut kamera naik/turun"
+                  />
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={autoActive}
+                      onClick={() => stepCamera("up")}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                    >
+                      <ArrowUp className="size-3.5 text-gold" aria-hidden="true" />
+                      Naik
+                    </button>
+                    <button
+                      type="button"
+                      disabled={autoActive}
+                      onClick={() => stepCamera("down")}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                    >
+                      <ArrowDown
+                        className="size-3.5 text-gold"
+                        aria-hidden="true"
+                      />
+                      Turun
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="whitespace-nowrap font-medium text-cream/70">
+                      Kamera kiri/kanan
+                      <span className="ml-1 font-mono text-[10px] text-cream/35">
+                        CH1
+                      </span>
+                    </span>
+                    <span className="font-mono font-semibold text-gold">
+                      {angles[1]}°
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={180}
+                    step={1}
+                    value={angles[1]}
+                    disabled={autoActive}
+                    onChange={(e) => setAngle(1, Number(e.target.value))}
+                    onPointerUp={(e) =>
+                      commitAngle(1, Number(e.currentTarget.value))
+                    }
+                    onKeyUp={(e) => commitAngle(1, Number(e.currentTarget.value))}
+                    style={rangeStyle(angles[1])}
+                    className="mt-2 w-full cursor-pointer disabled:opacity-40"
+                    aria-label="Sudut kamera kiri/kanan"
+                  />
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={autoActive}
+                      onClick={() => stepCamera("left")}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                    >
+                      <ArrowLeft
+                        className="size-3.5 text-gold"
+                        aria-hidden="true"
+                      />
+                      Kiri
+                    </button>
+                    <button
+                      type="button"
+                      disabled={autoActive}
+                      onClick={() => stepCamera("right")}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                    >
+                      <ArrowRight
+                        className="size-3.5 text-gold"
+                        aria-hidden="true"
+                      />
+                      Kanan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Mode, mapping, dan daya */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -305,9 +568,8 @@ export default function ControllerPage() {
                   Mode robot
                 </h3>
                 <p className="mt-1 text-sm text-cream/60">
-                  Otomatis: robot berjalan mengikuti mapping dan berhenti sendiri
-                  bila ultrasonik depan mendeteksi penghalang. Manual: kendali
-                  penuh dari tuas di bawah.
+                  Otomatis mengikuti mapping dan ultrasonik. Manual memberi
+                  kendali penuh dari tuas.
                 </p>
               </div>
               <span
@@ -378,12 +640,11 @@ export default function ControllerPage() {
                   File mapping
                 </h3>
                 <p className="mt-1 text-sm text-cream/60">
-                  Satu file JSON aktif. Unggah file baru untuk mengganti jalur
-                  otomatis tanpa menghapus yang lama.
+                  Satu file JSON aktif untuk jalur otomatis.
                 </p>
               </div>
               <span className="rounded-full border border-white/10 bg-ink/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-cream/50">
-                JSON · 1 file · ≤32 KB
+                ≤32 KB
               </span>
             </div>
 
@@ -401,15 +662,14 @@ export default function ControllerPage() {
                     <p className="mt-0.5 text-xs text-cream/55">
                       {mapping.meta.name ? `${mapping.meta.name} · ` : ""}
                       {mapping.meta.steps} langkah ·{" "}
-                      {mapping.meta.loop ? "loop" : "sekali jalan"} ·{" "}
-                      {(mapping.meta.size / 1024).toFixed(1)} KB
+                      {mapping.meta.loop ? "loop" : "sekali jalan"}
                     </p>
                   </div>
                 </div>
               ) : (
                 <p className="text-sm text-cream/55">
                   Belum ada mapping. Mode otomatis tetap aman memakai patroli
-                  ultrasonik sampai file diunggah.
+                  ultrasonik.
                 </p>
               )}
             </div>
@@ -429,7 +689,11 @@ export default function ControllerPage() {
                 className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Upload className="size-4" aria-hidden="true" />
-                {mappingBusy ? "Mengunggah…" : mapping ? "Ganti file" : "Unggah file"}
+                {mappingBusy
+                  ? "Mengunggah…"
+                  : mapping
+                    ? "Ganti file"
+                    : "Unggah file"}
               </button>
               {mapping && (
                 <button
@@ -457,391 +721,273 @@ export default function ControllerPage() {
               </p>
             )}
           </section>
-        </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <section className="flex h-fit flex-col items-center gap-4 rounded-3xl border border-white/10 bg-olive-900/50 p-6 shadow-panel lg:sticky lg:top-24">
-            <div className="flex w-full items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-bold text-cream">
-                Gerak robot
-              </h2>
-              <span className="rounded-full border border-white/10 bg-ink/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-cream/50">
-                L298N · 2 motor
+          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
+                  <Power className="size-5 text-gold" aria-hidden="true" />
+                  Daya robot
+                </h3>
+                <p className="mt-1 text-sm text-cream/60">
+                  Relay di ESP32-CAM menyalakan controller dan L298N.
+                </p>
+              </div>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                  !camOnline
+                    ? "border-white/10 bg-white/[0.04] text-cream/50"
+                    : powerWait !== null
+                      ? "border-gold/40 bg-gold/10 text-gold-light"
+                      : robotOn
+                        ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
+                        : "border-white/10 bg-white/[0.04] text-cream/60"
+                }`}
+              >
+                {!camOnline
+                  ? "CAM offline"
+                  : powerWait !== null
+                    ? "Memproses…"
+                    : robotOn
+                      ? camPower?.motorPower === false
+                        ? "L298N menyusul"
+                        : "Menyala"
+                      : "Mati"}
               </span>
             </div>
-            <AnalogStick onMove={onMove} disabled={autoActive} />
-            <p className="text-center text-xs leading-relaxed text-cream/50">
-              Dua motor L298N: maju/mundur dan belok kiri/kanan (pivot).
-              Kecepatan mengikuti seberapa jauh tuas digeser. Tuas nonaktif
-              selama mode otomatis.
-            </p>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={!camOnline}
+                onClick={() => {
+                  dispatch({ type: "power", on: true });
+                  setPowerWait(true);
+                }}
+                className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Power className="size-4" aria-hidden="true" />
+                Nyalakan
+              </button>
+              <button
+                type="button"
+                disabled={!camOnline}
+                onClick={() => {
+                  dispatch({ type: "move", dir: "stop" }, false);
+                  dispatch({ type: "power", on: false });
+                  setPowerWait(false);
+                }}
+                className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-white/30 hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <PowerOff className="size-4" aria-hidden="true" />
+                Matikan
+              </button>
+            </div>
+            {!camOnline && (
+              <p className="mt-3 text-xs text-cream/50">
+                Relay terpasang di ESP32-CAM, jadi tombol aktif setelah CAM
+                online.
+              </p>
+            )}
+            {camOnline && !robotOn && (
+              <p className="mt-3 text-xs text-cream/50">
+                Saat robot mati, controller tidak merespons tuas dan data
+                sensor. Nyalakan dulu, tunggu beberapa detik.
+              </p>
+            )}
           </section>
+        </div>
 
-          <div className="flex flex-col gap-6">
-            <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                    <Power className="size-5 text-gold" aria-hidden="true" />
-                    Daya robot
-                  </h3>
-                  <p className="mt-1 text-sm text-cream/60">
-                    Satu perintah menyalakan atau mematikan ESP32 controller dan
-                    L298N lewat modul relay di ESP32-CAM.
-                  </p>
-                </div>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                    !camOnline
-                      ? "border-white/10 bg-white/[0.04] text-cream/50"
-                      : powerWait !== null
-                        ? "border-gold/40 bg-gold/10 text-gold-light"
-                        : robotOn
-                          ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                          : "border-white/10 bg-white/[0.04] text-cream/60"
-                  }`}
-                >
-                  {!camOnline
-                    ? "CAM offline"
-                    : powerWait !== null
-                      ? "Memproses…"
-                      : robotOn
-                        ? camPower?.motorPower === false
-                          ? "Menyala (L298N menyusul)"
-                          : "Robot menyala"
-                        : "Robot mati"}
-                </span>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={!camOnline}
-                  onClick={() => {
-                    dispatch({ type: "power", on: true });
-                    setPowerWait(true);
-                  }}
-                  className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Power className="size-4" aria-hidden="true" />
-                  Nyalakan robot
-                </button>
-                <button
-                  type="button"
-                  disabled={!camOnline}
-                  onClick={() => {
-                    dispatch({ type: "move", dir: "stop" }, false);
-                    dispatch({ type: "power", on: false });
-                    setPowerWait(false);
-                  }}
-                  className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-white/30 hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <PowerOff className="size-4" aria-hidden="true" />
-                  Matikan robot
-                </button>
-              </div>
-              {!camOnline && (
-                <p className="mt-3 text-xs text-cream/50">
-                  Relay terpasang di ESP32-CAM, jadi tombol aktif setelah CAM
-                  online.
-                </p>
-              )}
-              {camOnline && !robotOn && (
-                <p className="mt-3 text-xs text-cream/50">
-                  Saat robot mati, controller tidak merespons tuas dan data
-                  sensor. Nyalakan dulu, tunggu beberapa detik sampai controller
-                  online.
-                </p>
-              )}
-            </section>
-
-            <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                    <Radar className="size-5 text-gold" aria-hidden="true" />
-                    Radar jarak depan & belakang
-                  </h3>
-                  <p className="mt-1 text-sm text-cream/60">
-                    Dua HC-SR04: depan untuk mencegah tabrakan saat maju,
-                    belakang untuk mendeteksi pot saat mundur. Meter makin penuh
-                    saat objek makin dekat.
-                  </p>
-                </div>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                    telemetry
-                      ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                      : "border-white/10 bg-white/[0.04] text-cream/50"
-                  }`}
-                >
-                  <Activity
-                    className={`size-3.5 ${telemetry ? "" : "opacity-40"}`}
-                    aria-hidden="true"
-                  />
-                  {telemetry ? "Live" : "Menunggu"}
-                </span>
-              </div>
-
-              <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
-                    Depan
-                  </p>
-                  <ProximityMeter
-                    distance={telemetry?.distance}
-                    valid={telemetry?.distanceValid}
-                    threshold={OBSTACLE_CM}
-                    side="depan"
-                  />
-                </div>
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
-                    Belakang
-                  </p>
-                  <ProximityMeter
-                    distance={telemetry?.rearDistance}
-                    valid={telemetry?.rearDistanceValid}
-                    threshold={REAR_STOP_CM}
-                    side="belakang"
-                  />
-                </div>
-              </div>
-
-              {(telemetry?.obstacle || telemetry?.rearObstacle) && (
-                <p
-                  role="alert"
-                  className="mt-4 flex items-start gap-2 rounded-2xl border border-alert/30 bg-alert/10 px-3 py-2.5 text-sm font-semibold text-red-200"
-                >
-                  <ShieldAlert
-                    className="mt-0.5 size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  {telemetry?.obstacle
-                    ? `Objek di depan lebih dekat dari ${OBSTACLE_CM} cm. Jangan maju sebelum jalur aman.`
-                    : `Objek di belakang lebih dekat dari ${REAR_STOP_CM} cm. Robot berhenti mundur dan probe diturunkan bila pot terdeteksi.`}
-                </p>
-              )}
-            </section>
-
-            <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                    <SlidersHorizontal
-                      className="size-5 text-gold"
-                      aria-hidden="true"
-                    />
-                    Kalibrasi servo
-                  </h3>
-                  <p className="mt-1 text-sm text-cream/60">
-                    CH0 = kamera naik/turun, CH1 = kamera putar kiri/kanan,
-                    CH2 = probe tanah. Ketiganya lewat PCA9685 dan dikontrol
-                    terpisah dari web.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 grid gap-5 sm:grid-cols-3">
-                {SERVO_CHANNELS.map((ch) => (
-                  <div key={ch.key}>
-                    <label
-                      htmlFor={`servo-${ch.key}`}
-                      className="flex items-baseline justify-between text-sm font-medium text-cream/75"
-                    >
-                      {ch.label}
-                      <span className="font-mono text-gold">
-                        {angles[ch.index]}°
-                      </span>
-                    </label>
-                    <input
-                      id={`servo-${ch.key}`}
-                      type="range"
-                      min={0}
-                      max={180}
-                      step={1}
-                      value={angles[ch.index]}
-                      onChange={(e) => {
-                        const v = Number(e.target.value);
-                        setAngles((prev) => {
-                          const next: [number, number, number] = [...prev];
-                          next[ch.index] = v;
-                          return next;
-                        });
-                      }}
-                      onPointerUp={(e) =>
-                        dispatch({
-                          type: "servo",
-                          [ch.key]: Number(e.currentTarget.value),
-                        })
-                      }
-                      onKeyUp={(e) =>
-                        dispatch({
-                          type: "servo",
-                          [ch.key]: Number(e.currentTarget.value),
-                        })
-                      }
-                      style={rangeStyle(angles[ch.index])}
-                      className="mt-3 w-full cursor-pointer"
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <div className="grid gap-6 sm:grid-cols-3">
-              <ServoControl
-                title="Kamera naik/turun"
-                hint="CH0 menggerakkan kamera ke atas atau ke bawah."
-                a={{
-                  label: "Naik",
-                  icon: <ArrowUpToLine className="size-5" aria-hidden="true" />,
-                  onStep: () => dispatch({ type: "camera", dir: "up" }),
-                }}
-                b={{
-                  label: "Turun",
-                  icon: (
-                    <ArrowDownToLine className="size-5" aria-hidden="true" />
-                  ),
-                  onStep: () => dispatch({ type: "camera", dir: "down" }),
-                }}
+        <section className="mt-6 rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
+                <Radar className="size-5 text-gold" aria-hidden="true" />
+                Radar jarak depan &amp; belakang
+              </h3>
+              <p className="mt-1 text-sm text-cream/60">
+                Skala 0–150 cm. Makin dekat objek, robot makin cepat berhenti.
+                Depan mencegah tabrakan; belakang menghentikan mundur dan
+                menurunkan probe saat pot terdeteksi.
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                telemetry
+                  ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
+                  : "border-white/10 bg-white/[0.04] text-cream/50"
+              }`}
+            >
+              <Activity
+                className={`size-3.5 ${telemetry ? "" : "opacity-40"}`}
+                aria-hidden="true"
               />
+              {telemetry ? "Live" : "Menunggu"}
+            </span>
+          </div>
 
-              <ServoControl
-                title="Kamera kiri/kanan"
-                hint="CH1 memutar kamera ke kiri atau ke kanan."
-                a={{
-                  label: "Kiri",
-                  icon: <RotateCcw className="size-5" aria-hidden="true" />,
-                  onStep: () => dispatch({ type: "camera", dir: "left" }),
-                }}
-                b={{
-                  label: "Kanan",
-                  icon: <RotateCw className="size-5" aria-hidden="true" />,
-                  onStep: () => dispatch({ type: "camera", dir: "right" }),
-                }}
-              />
-
-              <ServoControl
-                title="Probe tanah"
-                hint="CH2 menurunkan probe ke media tanam. Saat mundur, probe turun otomatis bila pot terdeteksi."
-                a={{
-                  label: "Angkat",
-                  icon: <ArrowUpToLine className="size-5" aria-hidden="true" />,
-                  onStep: () => dispatch({ type: "probe", dir: "up" }),
-                }}
-                b={{
-                  label: "Turunkan",
-                  icon: (
-                    <ArrowDownToLine className="size-5" aria-hidden="true" />
-                  ),
-                  onStep: () => dispatch({ type: "probe", dir: "down" }),
-                }}
+          <div className="mt-4 grid gap-5 lg:grid-cols-2">
+            <div className="rounded-2xl border border-white/[0.06] bg-ink/35 p-4">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
+                Sensor depan
+              </p>
+              <ProximityMeter
+                distance={telemetry?.distance}
+                valid={telemetry?.distanceValid}
+                threshold={OBSTACLE_CM}
+                side="depan"
               />
             </div>
-
-            <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                  <ScanEye className="size-5 text-gold" aria-hidden="true" />
-                  Vision AI (Roboflow)
-                </h3>
-                <span
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                    aiArmed
-                      ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                      : "border-white/10 bg-white/[0.04] text-cream/50"
-                  }`}
-                >
-                  {aiArmed ? "Memantau" : "Nonaktif"}
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-cream/60">
-                Roboflow hanya mendeteksi objek. Prediksi penyakit tetap dari model
-                ML KIRA. Foto disimpan saat objek terdeteksi, atau lewat tombol
-                Capture.
+            <div className="rounded-2xl border border-white/[0.06] bg-ink/35 p-4">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
+                Sensor belakang
               </p>
-
-              <label
-                htmlFor="ai-target"
-                className="mt-4 block text-sm font-medium text-cream/75"
-              >
-                Objek target (deteksi)
-              </label>
-              <input
-                id="ai-target"
-                type="text"
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-                placeholder="* (semua objek) atau leaf"
-                className="mt-1.5 w-full max-w-sm rounded-xl border border-white/10 bg-ink/60 px-3 py-2 text-sm text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/60"
+              <ProximityMeter
+                distance={telemetry?.rearDistance}
+                valid={telemetry?.rearDistanceValid}
+                threshold={OBSTACLE_CM}
+                side="belakang"
               />
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    dispatch({ type: "ai", armed: true, target });
-                    setAiArmed(true);
-                  }}
-                  className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light"
-                >
-                  <ScanEye className="size-4" aria-hidden="true" />
-                  Mulai pantau
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    dispatch({ type: "ai", armed: false, target });
-                    setAiArmed(false);
-                  }}
-                  className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-white/30 hover:text-cream"
-                >
-                  <Square className="size-4" aria-hidden="true" />
-                  Hentikan
-                </button>
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "capture" })}
-                  className="flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-sm font-semibold text-gold-light transition-colors hover:bg-gold/10"
-                >
-                  <Camera className="size-4" aria-hidden="true" />
-                  Foto + AI sekarang
-                </button>
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
-              <h3 className="font-display text-lg font-bold text-cream">
-                Perintah terakhir
-              </h3>
-              {log.length === 0 ? (
-                <p className="mt-2 text-sm text-cream/60">
-                  Belum ada perintah. Gerakkan tuas atau tekan tombol di atas.
-                </p>
-              ) : (
-                <ol className="mt-3 divide-y divide-white/[0.07] text-sm">
-                  {log.map((entry) => (
-                    <li
-                      key={entry.id}
-                      className="flex items-center justify-between gap-4 py-2"
-                    >
-                      <span className="flex items-center gap-2 text-cream/80">
-                        <span
-                          className="size-1.5 shrink-0 rounded-full bg-gold"
-                          aria-hidden="true"
-                        />
-                        {entry.text}
-                      </span>
-                      <span className="font-mono text-xs text-cream/50">
-                        {entry.time}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
+            </div>
           </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em]">
+            <div className="rounded-xl border border-alert/25 bg-alert/[0.07] px-2 py-2 text-red-300">
+              0–{OBSTACLE_CM} cm
+              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-cream/45">
+                Berhenti
+              </span>
+            </div>
+            <div className="rounded-xl border border-gold/25 bg-gold/[0.07] px-2 py-2 text-gold-light">
+              {OBSTACLE_CM + 1}–50 cm
+              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-cream/45">
+                Pelan
+              </span>
+            </div>
+            <div className="rounded-xl border border-olive-300/25 bg-olive-500/[0.08] px-2 py-2 text-olive-200">
+              51–150 cm
+              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-cream/45">
+                Jalan
+              </span>
+            </div>
+          </div>
+
+          {(telemetry?.obstacle || telemetry?.rearObstacle) && (
+            <p
+              role="alert"
+              className="mt-4 flex items-start gap-2 rounded-2xl border border-alert/30 bg-alert/10 px-3 py-2.5 text-sm font-semibold text-red-200"
+            >
+              <ShieldAlert
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              {telemetry?.obstacle
+                ? `Objek di depan lebih dekat dari ${OBSTACLE_CM} cm. Jangan maju sebelum jalur aman.`
+                : `Objek di belakang lebih dekat dari ${OBSTACLE_CM} cm. Robot berhenti mundur dan probe diturunkan bila pot terdeteksi.`}
+            </p>
+          )}
+        </section>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
+                <ScanEye className="size-5 text-gold" aria-hidden="true" />
+                Vision AI (Roboflow)
+              </h3>
+              <span
+                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                  aiArmed
+                    ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
+                    : "border-white/10 bg-white/[0.04] text-cream/50"
+                }`}
+              >
+                {aiArmed ? "Memantau" : "Nonaktif"}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-cream/60">
+              Roboflow hanya mendeteksi objek. Prediksi penyakit tetap dari
+              model ML KIRA. Foto disimpan saat objek terdeteksi, atau lewat
+              tombol Capture.
+            </p>
+            <label
+              htmlFor="ai-target"
+              className="mt-4 block text-sm font-medium text-cream/75"
+            >
+              Objek target (deteksi)
+            </label>
+            <input
+              id="ai-target"
+              type="text"
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              placeholder="* (semua objek) atau leaf"
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-ink/60 px-3 py-2 text-sm text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/60"
+            />
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  dispatch({ type: "ai", armed: true, target });
+                  setAiArmed(true);
+                }}
+                className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light"
+              >
+                <ScanEye className="size-4" aria-hidden="true" />
+                Mulai pantau
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  dispatch({ type: "ai", armed: false, target });
+                  setAiArmed(false);
+                }}
+                className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-white/30 hover:text-cream"
+              >
+                <Square className="size-4" aria-hidden="true" />
+                Hentikan
+              </button>
+              <button
+                type="button"
+                onClick={() => dispatch({ type: "capture" })}
+                className="flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-sm font-semibold text-gold-light transition-colors hover:bg-gold/10"
+              >
+                <Camera className="size-4" aria-hidden="true" />
+                Foto + AI sekarang
+              </button>
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+            <h3 className="font-display text-lg font-bold text-cream">
+              Perintah terakhir
+            </h3>
+            {log.length === 0 ? (
+              <p className="mt-2 text-sm text-cream/60">
+                Belum ada perintah. Gerakkan tuas atau tekan tombol di atas.
+              </p>
+            ) : (
+              <ol className="mt-3 divide-y divide-white/[0.07] text-sm">
+                {log.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="flex items-center justify-between gap-4 py-2"
+                  >
+                    <span className="flex items-center gap-2 text-cream/80">
+                      <span
+                        className="size-1.5 shrink-0 rounded-full bg-gold"
+                        aria-hidden="true"
+                      />
+                      {entry.text}
+                    </span>
+                    <span className="font-mono text-xs text-cream/50">
+                      {entry.time}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
         </div>
       </div>
     </div>

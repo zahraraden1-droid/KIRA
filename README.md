@@ -504,6 +504,7 @@ Kalau muncul `401 Unauthorized api_key ... not authorized for serverless inferen
 {"type":"servo","ch0":120,"ch1":60,"ch2":45}
 {"type":"ai","armed":true,"target":"person"}
 {"type":"capture"}
+{"type":"power","on":true}
 ```
 
 Server membalas `{"type":"ack","id":"...","forwarded":true}` atau `{"type":"error","message":"..."}`.
@@ -514,6 +515,7 @@ Server membalas `{"type":"ack","id":"...","forwarded":true}` atau `{"type":"erro
 {"type":"ready","deviceOnline":true,"deviceId":"kira-01-dev","telemetry":{...}}
 {"type":"device_status","deviceId":"kira-01-cam","online":true}
 {"type":"telemetry","telemetry":{...},"deviceOnline":true}
+{"type":"mapping_updated"}
 {"type":"snapshot","snapshot":{"id":"...","imageUrl":"https://...","capturedAt":"..."}}
 {"type":"detection","detection":{"class":"person","confidence":0.87,"imageUrl":"..."}}
 ```

@@ -30,7 +30,7 @@ const STEPS = [
   {
     icon: Gamepad2,
     title: "Pantau & kendalikan",
-    body: "Lihat foto, kelembapan tanah, lalu gerakkan robot lewat tuas analog.",
+    body: "Lihat foto, kelembapan tanah, jarak depan/belakang, lalu gerakkan robot lewat tuas analog.",
   },
 ];
 
@@ -69,8 +69,9 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-cream/60">
-              Lihat foto terakhir dari robot KIRA, cek kelembapan tanah, lalu
-              kendalikan robotnya langsung dari browser.
+              Lihat foto terakhir dari robot KIRA, cek kelembapan tanah dan
+              jarak ultrasonik depan &amp; belakang, lalu kendalikan robotnya
+              langsung dari browser.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">

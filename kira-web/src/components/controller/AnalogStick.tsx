@@ -16,7 +16,6 @@ interface Props {
 
 const DEADZONE = 0.12;
 const MIN_SEND_MS = 100;
-const KNOB_TRAVEL = 84; // piksel, mengikuti ukuran pad 224px dan knob 56px
 
 /**
  * Tuas analog 2 sumbu yang mengunci posisi terakhir (latch).
@@ -41,6 +40,22 @@ export default function AnalogStick({
 
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  // Jarak maksimum knob dari tengah, dihitung dari ukuran pad supaya tuas
+  // tetap pas di layar HP landscape maupun desktop.
+  const [travel, setTravel] = useState(84);
+
+  useEffect(() => {
+    const pad = padRef.current;
+    if (!pad) return;
+    const update = () => {
+      const radius = pad.clientWidth / 2;
+      setTravel(Math.max(24, radius - 28));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(pad);
+    return () => observer.disconnect();
+  }, []);
 
   const updatePosition = useCallback((x: number, y: number) => {
     posRef.current = { x, y };
@@ -83,6 +98,7 @@ export default function AnalogStick({
 
   const updateFromEvent = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (disabled) return;
       const pad = padRef.current;
       if (!pad) return;
 
@@ -100,23 +116,25 @@ export default function AnalogStick({
       updatePosition(x, y);
       emit(x, y);
     },
-    [emit, updatePosition]
+    [disabled, emit, updatePosition]
   );
 
   // Lepas tuas: posisi TETAP di tempat terakhir. Kirim ulang posisi akhir
   // secara paksa supaya perubahan kecil yang tadi di-throttle tetap sampai.
   const release = useCallback(() => {
+    if (disabled) return;
     draggingRef.current = false;
     setDragging(false);
     emit(posRef.current.x, posRef.current.y, true);
-  }, [emit]);
+  }, [disabled, emit]);
 
   const stop = useCallback(() => {
+    if (disabled) return;
     draggingRef.current = false;
     setDragging(false);
     updatePosition(0, 0);
     emit(0, 0, true);
-  }, [emit, updatePosition]);
+  }, [disabled, emit, updatePosition]);
 
   // Saat tuas dinonaktifkan (mode otomatis), kembalikan posisi visual ke
   // tengah supaya tidak terlihat "terkunci" di arah lama. Tidak mengirim
@@ -133,6 +151,7 @@ export default function AnalogStick({
   // Dukungan keyboard: panah/WASD menggeser tuas dan ikut terkunci.
   // Escape atau spasi menghentikan motor.
   useEffect(() => {
+    if (disabled) return;
     const keyDir = (key: string): MoveDir | null => {
       switch (key) {
         case "ArrowUp":
@@ -199,7 +218,7 @@ export default function AnalogStick({
         ref={padRef}
         role="application"
         aria-label="Tuas analog gerak robot"
-        className={`relative size-56 touch-none select-none rounded-full border border-white/10 bg-gradient-to-b from-olive-800 to-ink shadow-[inset_0_2px_28px_rgba(0,0,0,0.65)] transition-shadow ${
+        className={`relative size-56 touch-none select-none rounded-full border border-white/10 bg-gradient-to-b from-olive-800 to-ink shadow-[inset_0_2px_28px_rgba(0,0,0,0.65)] transition-shadow md:size-44 lg:size-56 ${
           dragging ? "ring-4 ring-gold/25" : ""
         } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
         onPointerDown={(e) => {
@@ -221,7 +240,7 @@ export default function AnalogStick({
         <span
           className="pointer-events-none absolute left-1/2 top-1/2 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-gold-light to-gold text-ink shadow-[0_10px_30px_-6px_rgba(205,129,23,0.7)] transition-transform duration-75"
           style={{
-            transform: `translate(calc(-50% + ${position.x * KNOB_TRAVEL}px), calc(-50% + ${position.y * KNOB_TRAVEL}px))`,
+            transform: `translate(calc(-50% + ${position.x * travel}px), calc(-50% + ${position.y * travel}px))`,
           }}
         >
           <Move className="size-6" aria-hidden="true" />
@@ -246,6 +265,11 @@ export default function AnalogStick({
         {!turnEnabled && (
           <p className="mt-1 max-w-56 text-xs text-cream/50">
             Belok nonaktif.
+          </p>
+        )}
+        {disabled && (
+          <p className="mt-1 max-w-56 text-xs font-semibold text-gold-light">
+            Mode otomatis aktif tuas dinonaktifkan.
           </p>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Radar, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CircleStop, Footprints, Radar, ShieldAlert, ShieldCheck } from "lucide-react";
 
 /** Jangkauan tampilan meter (cm). */
 const RANGE_CM = 150;
@@ -25,13 +25,13 @@ const BAR: Record<Zone, string> = {
 
 const LABEL: Record<Zone, string> = {
   unknown: "Tanpa data",
-  safe: "Aman",
-  warn: "Dekat",
-  danger: "Bahaya",
+  safe: "Jalan",
+  warn: "Pelan",
+  danger: "Berhenti",
 };
 
-const CAPTION_FRONT: Record<Zone, string> = {
-  unknown: "Menunggu pantulan ultrasonik depan.",
+const CAPTION: Record<Zone, string> = {
+  unknown: "Menunggu pantulan ultrasonik.",
   safe: "Jalur di depan robot terpantau jelas.",
   warn: "Ada objek di depan, kurangi kecepatan.",
   danger: "Objek sangat dekat — jangan maju.",
@@ -65,8 +65,11 @@ interface Props {
 }
 
 /**
- * Meter jarak HC-SR04: makin dekat objek, makin penuh dan makin merah.
- * Dipakai di beranda (ringkas) dan halaman controller (lengkap).
+ * Meter jarak HC-SR04 dengan skala 0 → 150 cm.
+ *
+ * Semakin besar jarak, semakin panjang bar (150 cm = jalur masih aman).
+ * Semakin dekat objek, bar memendek dan berubah merah — 0–20 cm berarti
+ * robot harus berhenti. Ini memperbaiki tampilan lama yang terbalik.
  */
 export default function ProximityMeter({
   distance,
@@ -75,25 +78,30 @@ export default function ProximityMeter({
   compact = false,
   side = "depan",
 }: Props) {
-  const captions = side === "belakang" ? CAPTION_REAR : CAPTION_FRONT;
+  const captions = side === "belakang" ? CAPTION_REAR : CAPTION;
   const known =
-    valid === true && typeof distance === "number" && distance > 0;
-  const cm = known ? Math.round(distance) : 0;
+    valid === true &&
+    typeof distance === "number" &&
+    Number.isFinite(distance) &&
+    distance >= 0;
+  const cm = known ? Math.max(0, Math.min(RANGE_CM, Math.round(distance))) : 0;
   const zone = zoneOf(known, cm, threshold);
-  const pct = known
-    ? Math.max(4, Math.min(100, 100 - (cm / RANGE_CM) * 100))
-    : 0;
+  const pct = known ? Math.max(2, (cm / RANGE_CM) * 100) : 0;
+  const thresholdPct = Math.min(100, (threshold / RANGE_CM) * 100);
   const ZoneIcon =
-    zone === "danger" || zone === "warn"
-      ? ShieldAlert
-      : zone === "safe"
-        ? ShieldCheck
-        : Radar;
+    zone === "danger"
+      ? CircleStop
+      : zone === "warn"
+        ? ShieldAlert
+        : zone === "safe"
+          ? ShieldCheck
+          : Radar;
+  const ActionIcon = zone === "safe" ? Footprints : CircleStop;
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p
             className={`font-display font-bold leading-none text-cream ${
               compact ? "text-3xl" : "text-4xl"
@@ -106,41 +114,83 @@ export default function ProximityMeter({
           </p>
           <p className="mt-1.5 text-sm text-cream/60">{captions[zone]}</p>
         </div>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${CHIP[zone]}`}
-        >
-          <ZoneIcon className="size-3.5" aria-hidden="true" />
-          {LABEL[zone]}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${CHIP[zone]}`}
+          >
+            <ZoneIcon className="size-3.5" aria-hidden="true" />
+            {LABEL[zone]}
+          </span>
+          {known && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
+                zone === "safe"
+                  ? "bg-olive-500/15 text-olive-200"
+                  : zone === "warn"
+                    ? "bg-gold/10 text-gold-light"
+                    : "bg-alert/10 text-red-300"
+              }`}
+            >
+              <ActionIcon className="size-3" aria-hidden="true" />
+              {zone === "safe" ? "Boleh jalan" : zone === "warn" ? "Pelan" : "Stop"}
+            </span>
+          )}
+        </div>
       </div>
 
       <div
         className={`relative w-full overflow-hidden rounded-full bg-white/10 ${
-          compact ? "mt-3 h-1.5" : "mt-5 h-2.5"
+          compact ? "mt-3 h-2" : "mt-5 h-2.5"
         }`}
         role="meter"
         aria-label={`Jarak objek di ${side} robot`}
         aria-valuemin={0}
         aria-valuemax={RANGE_CM}
         aria-valuenow={known ? cm : undefined}
-        aria-valuetext={known ? `${cm} sentimeter` : "Tidak ada data"}
+        aria-valuetext={
+          known
+            ? `${cm} sentimeter, ${LABEL[zone].toLowerCase()}`
+            : "Tidak ada data"
+        }
       >
+        {/* Zona skala: merah dekat, amber hati-hati, hijau aman. */}
         <div
-          className={`h-full rounded-full transition-[width] duration-500 ${BAR[zone]}`}
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full opacity-50"
+          style={{
+            background:
+              "linear-gradient(to right, rgba(229,72,77,0.55) 0%, rgba(229,72,77,0.55) 13.33%, rgba(205,129,23,0.5) 13.33%, rgba(205,129,23,0.5) 33.33%, rgba(139,154,59,0.42) 33.33%, rgba(139,154,59,0.42) 100%)",
+          }}
+        />
+        {/* Panjang bar mengikuti jarak: 0 cm pendek, 150 cm penuh. */}
+        <div
+          className={`relative h-full rounded-full transition-[width] duration-500 ${BAR[zone]}`}
           style={{ width: `${pct}%` }}
         />
+        {/* Garis ambang berhenti (default 20 cm). */}
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 w-px bg-cream/30"
-          style={{ left: `${(1 - threshold / RANGE_CM) * 100}%` }}
+          className="absolute inset-y-0 w-px bg-cream/45"
+          style={{ left: `${thresholdPct}%` }}
         />
+        {known && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-cream shadow-[0_0_0_3px_rgba(243,239,223,0.18)]"
+            style={{ left: `${pct}%` }}
+          />
+        )}
       </div>
 
-      <div className="mt-2 flex justify-between font-mono text-[10px] text-cream/40">
-        <span>0</span>
+      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] text-cream/40">
+        <span className={known && cm <= threshold ? "text-red-300" : undefined}>
+          0 · stop
+        </span>
         <span>{threshold} cm</span>
-        <span>100</span>
-        <span>{RANGE_CM} cm</span>
+        <span>{WARN_CM} cm</span>
+        <span className={known && cm > WARN_CM ? "text-olive-200" : undefined}>
+          150 · jalan
+        </span>
       </div>
     </div>
   );

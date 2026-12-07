@@ -1,15 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Cog, Radar, Radio, Sprout, Wifi } from "lucide-react";
+import {
+  ArrowDownUp,
+  Cog,
+  Radar,
+  Radio,
+  Sprout,
+  Wifi,
+} from "lucide-react";
 import { API_URL } from "@/lib/robot-client";
 import { useRobot } from "@/context/RobotContext";
 import ProximityMeter from "@/components/ProximityMeter";
 import type { RobotTelemetry } from "@/lib/types";
 
 const POLL_MS = 5000;
-/** Ambang "bahaya" HC-SR04 di firmware. */
+/** Ambang "bahaya" HC-SR04 di firmware (cm). */
 const OBSTACLE_CM = 20;
+const REAR_STOP_CM = 20;
 
 function Bar({ value, tone }: { value: number; tone: string }) {
   const safe = Math.max(0, Math.min(100, value));
@@ -23,7 +31,7 @@ function Bar({ value, tone }: { value: number; tone: string }) {
   );
 }
 
-/** Kartu ringkas kondisi sensor: kelembapan tanah, driver motor L298N, jarak ultrasonik, dan status kamera. */
+/** Kartu ringkas kondisi sensor: kelembapan tanah, driver motor L298N, jarak ultrasonik depan/belakang, dan status kamera. */
 export default function SensorCard() {
   const { telemetry } = useRobot();
   const [polled, setPolled] = useState<RobotTelemetry | null>(null);
@@ -87,9 +95,9 @@ export default function SensorCard() {
   return (
     <section
       aria-labelledby="sensor-title"
-      className="rounded-3xl border border-white/10 bg-olive-900/50 p-6 shadow-panel"
+      className="overflow-hidden rounded-3xl border border-olive-300/10 bg-gradient-to-b from-olive-900/70 to-ink/80 p-5 shadow-panel sm:p-6"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2
             id="sensor-title"
@@ -125,7 +133,10 @@ export default function SensorCard() {
           <dd className="mt-1 font-display text-3xl font-bold text-cream">
             {data ? `${Math.round(soil)}%` : "—"}
           </dd>
-          <Bar value={soil} tone="bg-gradient-to-r from-gold-dark via-gold to-gold-light" />
+          <Bar
+            value={soil}
+            tone="bg-gradient-to-r from-gold-dark via-gold to-gold-light"
+          />
           <p className="mt-2 text-xs text-cream/50">
             {data ? `ADC ${data.soilRaw}` : "Menunggu data sensor"}
           </p>
@@ -161,17 +172,55 @@ export default function SensorCard() {
             Jarak objek &middot; HC-SR04
           </p>
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-cream/35">
-            depan robot
+            0–150 cm &middot; dekat = berhenti
           </span>
         </div>
-        <div className="mt-3">
-          <ProximityMeter
-            compact
-            distance={data?.distance}
-            valid={data?.distanceValid}
-            threshold={OBSTACLE_CM}
-          />
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45">
+                Ultrasonik depan
+              </p>
+              <ArrowDownUp
+                className="size-3.5 text-olive-300"
+                aria-hidden="true"
+              />
+            </div>
+            <ProximityMeter
+              compact
+              distance={data?.distance}
+              valid={data?.distanceValid}
+              threshold={OBSTACLE_CM}
+              side="depan"
+            />
+          </div>
+
+          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45">
+                Ultrasonik belakang
+              </p>
+              <ArrowDownUp
+                className="size-3.5 rotate-180 text-olive-300"
+                aria-hidden="true"
+              />
+            </div>
+            <ProximityMeter
+              compact
+              distance={data?.rearDistance}
+              valid={data?.rearDistanceValid}
+              threshold={REAR_STOP_CM}
+              side="belakang"
+            />
+          </div>
         </div>
+
+        <p className="mt-3 text-xs leading-relaxed text-cream/45">
+          Skala jarak: 0–20 cm robot berhenti, 21–50 cm pelan, di atas 50 cm
+          jalur aman. Sensor depan mencegah tabrakan; sensor belakang
+          menghentikan mundur dan menurunkan probe saat pot terdeteksi.
+        </p>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/[0.07] pt-4 text-center text-xs text-cream/55 sm:grid-cols-3 lg:grid-cols-6">
@@ -188,10 +237,10 @@ export default function SensorCard() {
           Servo CH1
         </div>
         <div>
-          <div className="font-mono text-sm font-semibold text-cream">
+          <div className="font-mono text-sm font-semibold text-gold">
             {data ? `${data.ch2}°` : "—"}
           </div>
-          Servo CH2
+          Probe CH2
         </div>
         <div>
           <div className="font-mono text-sm font-semibold text-cream">
@@ -209,6 +258,12 @@ export default function SensorCard() {
           {data?.camArmed && data.camTarget
             ? `Target: ${data.camTarget}`
             : "Status kamera"}
+        </div>
+        <div>
+          <div className="font-mono text-sm font-semibold text-cream">
+            {data ? `${Math.round(data.rssi)} dBm` : "—"}
+          </div>
+          Sinyal robot
         </div>
       </div>
     </section>
