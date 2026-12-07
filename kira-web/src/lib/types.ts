@@ -8,10 +8,13 @@ export type ConnectionStatus =
 
 export type MoveDir = "forward" | "backward" | "left" | "right" | "stop";
 export type ProbeDir = "up" | "down";
-export type CameraDir = "left" | "right";
+/** CH0 = kamera naik/turun, CH1 = kamera putar kiri/kanan. */
+export type CameraDir = "up" | "down" | "left" | "right";
+export type RobotMode = "manual" | "auto";
 
 export type RobotCommand =
   | { type: "move"; dir: MoveDir; speed?: number }
+  | { type: "mode"; mode: RobotMode }
   | { type: "probe"; dir: ProbeDir }
   | { type: "camera"; dir: CameraDir }
   | { type: "servo"; ch0?: number; ch1?: number; ch2?: number }
@@ -25,6 +28,21 @@ export type RobotCommand =
       target?: string;
       ms?: number;
     };
+
+/** Metadata file mapping jalur otomatis (satu file aktif, bisa diganti). */
+export interface MappingMeta {
+  filename: string;
+  size: number;
+  updatedAt: string;
+  name?: string;
+  steps: number;
+  loop: boolean;
+}
+
+export interface MappingPayload {
+  mapping: unknown;
+  meta: MappingMeta;
+}
 
 export interface PlantSnapshot {
   id: string;
@@ -50,6 +68,22 @@ export interface RobotTelemetry {
   distanceValid?: boolean;
   /** true bila objek lebih dekat dari ambang firmware (default 20 cm). */
   obstacle?: boolean;
+  /** Jarak objek di belakang (HC-SR04 belakang) dalam cm. */
+  rearDistance?: number;
+  /** false bila sensor ultrasonik belakang tidak menerima pantulan. */
+  rearDistanceValid?: boolean;
+  /** true bila objek belakang lebih dekat dari ambang aman. */
+  rearObstacle?: boolean;
+  /** Mode robot saat ini. */
+  mode?: RobotMode;
+  /** Fase state machine otomatis (mis. patrol, avoid, probe). */
+  autoState?: string;
+  /** Nama mapping yang dimuat firmware. */
+  mappingName?: string;
+  /** Jumlah langkah mapping yang dimuat. */
+  mappingSteps?: number;
+  /** Probe diturunkan otomatis karena pot terdeteksi di belakang. */
+  probeAuto?: boolean;
   /** Sudut servo CH0 (independen). */
   ch0: number;
   /** Sudut servo CH1 (independen). */

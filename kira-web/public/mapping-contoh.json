@@ -1,0 +1,18 @@
+{
+  "name": "Kebun cabai A",
+  "loop": true,
+  "steps": [
+    { "action": "forward", "ms": 3000, "speed": 150 },
+    { "action": "turn_right", "ms": 700, "speed": 140 },
+    { "action": "forward", "ms": 2200, "speed": 150 },
+    { "action": "backward", "ms": 900, "speed": 120 },
+    { "action": "probe_down", "angle": 25, "ms": 1500 },
+    { "action": "wait", "ms": 500 },
+    { "action": "probe_up", "angle": 90, "ms": 1200 },
+    { "action": "camera", "ch0": 120, "ch1": 60, "ms": 400 },
+    { "action": "camera", "ch0": 90, "ch1": 90, "ms": 400 },
+    { "action": "turn_left", "ms": 700, "speed": 140 },
+    { "action": "forward", "ms": 2500, "speed": 150 },
+    { "action": "stop", "ms": 800 }
+  ]
+}

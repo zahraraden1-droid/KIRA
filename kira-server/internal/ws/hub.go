@@ -63,6 +63,10 @@ type Hub struct {
 	// Data debug kamera terakhir (JSON mentah dari ESP32-CAM).
 	lastCamResult []byte
 	lastCamStatus []byte
+
+	// File mapping aktif (JSON mentah). Dikirim ke device saat upload dan
+	// saat device meminta / baru terhubung.
+	mapping []byte
 }
 
 type Client struct {
@@ -267,6 +271,57 @@ func (h *Hub) Broadcast(v any) {
 	h.broadcast(v)
 }
 
+// SetMapping menyimpan file mapping aktif (JSON mentah) di hub.
+func (h *Hub) SetMapping(raw []byte) {
+	h.mu.Lock()
+	if len(raw) == 0 {
+		h.mapping = nil
+	} else {
+		h.mapping = append([]byte(nil), raw...)
+	}
+	h.mu.Unlock()
+}
+
+// Mapping mengembalikan salinan file mapping aktif.
+func (h *Hub) Mapping() []byte {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return append([]byte(nil), h.mapping...)
+}
+
+func (h *Hub) mappingMessage() ([]byte, bool) {
+	raw := h.Mapping()
+	if len(raw) == 0 {
+		return nil, false
+	}
+	b, err := json.Marshal(map[string]any{
+		"type":    "mapping",
+		"mapping": json.RawMessage(raw),
+	})
+	if err != nil {
+		return nil, false
+	}
+	return b, true
+}
+
+// BroadcastMapping mengirim file mapping aktif ke semua device. Dashboard
+// cukup menerima notifikasi `mapping_updated` lalu mengambil file lewat REST.
+func (h *Hub) BroadcastMapping(raw []byte) {
+	h.SetMapping(raw)
+	msg, ok := h.mappingMessage()
+	if !ok {
+		return
+	}
+	h.sendToDevices(msg)
+}
+
+// BroadcastMappingClear memberi tahu device bahwa mapping dihapus.
+func (h *Hub) BroadcastMappingClear() {
+	msg, _ := json.Marshal(map[string]any{"type": "mapping_clear"})
+	h.sendToDevices(msg)
+	h.broadcast(map[string]any{"type": "mapping_clear"})
+}
+
 func (h *Hub) broadcast(v any) {
 	b, err := json.Marshal(v)
 	if err != nil {
@@ -358,7 +413,7 @@ func (h *Hub) handleMessage(c *Client, data []byte) {
 
 func (h *Hub) handleDashboard(c *Client, data []byte, typ string) {
 	switch typ {
-	case "move", "probe", "camera", "servo", "ai", "capture", "preview", "cam", "power":
+	case "move", "probe", "camera", "servo", "ai", "capture", "preview", "cam", "power", "mode":
 	case "ping":
 		c.enqueue(map[string]any{"type": "pong"})
 		return
@@ -415,6 +470,14 @@ func (h *Hub) handleDevice(c *Client, data []byte, typ string) {
 			"deviceId":   sanitizeID(hello.DeviceID),
 			"serverTime": time.Now().UTC(),
 		})
+		if msg, ok := h.mappingMessage(); ok {
+			c.enqueueRaw(msg)
+		}
+
+	case "mapping_get":
+		if msg, ok := h.mappingMessage(); ok {
+			c.enqueueRaw(msg)
+		}
 
 	case "telemetry":
 		var t model.Telemetry

@@ -30,11 +30,18 @@ const LABEL: Record<Zone, string> = {
   danger: "Bahaya",
 };
 
-const CAPTION: Record<Zone, string> = {
-  unknown: "Menunggu pantulan ultrasonik.",
+const CAPTION_FRONT: Record<Zone, string> = {
+  unknown: "Menunggu pantulan ultrasonik depan.",
   safe: "Jalur di depan robot terpantau jelas.",
   warn: "Ada objek di depan, kurangi kecepatan.",
   danger: "Objek sangat dekat — jangan maju.",
+};
+
+const CAPTION_REAR: Record<Zone, string> = {
+  unknown: "Menunggu pantulan ultrasonik belakang.",
+  safe: "Area belakang robot terpantau jelas.",
+  warn: "Ada objek di belakang, hati-hati mundur.",
+  danger: "Objek sangat dekat di belakang — berhenti mundur.",
 };
 
 function zoneOf(known: boolean, distance: number, threshold: number): Zone {
@@ -53,6 +60,8 @@ interface Props {
   threshold?: number;
   /** Versi ringkas untuk kartu di beranda. */
   compact?: boolean;
+  /** Sisi robot yang diukur (default depan). */
+  side?: "depan" | "belakang";
 }
 
 /**
@@ -64,7 +73,9 @@ export default function ProximityMeter({
   valid,
   threshold = 20,
   compact = false,
+  side = "depan",
 }: Props) {
+  const captions = side === "belakang" ? CAPTION_REAR : CAPTION_FRONT;
   const known =
     valid === true && typeof distance === "number" && distance > 0;
   const cm = known ? Math.round(distance) : 0;
@@ -93,7 +104,7 @@ export default function ProximityMeter({
               cm
             </span>
           </p>
-          <p className="mt-1.5 text-sm text-cream/60">{CAPTION[zone]}</p>
+          <p className="mt-1.5 text-sm text-cream/60">{captions[zone]}</p>
         </div>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${CHIP[zone]}`}
@@ -108,7 +119,7 @@ export default function ProximityMeter({
           compact ? "mt-3 h-1.5" : "mt-5 h-2.5"
         }`}
         role="meter"
-        aria-label="Jarak objek di depan robot"
+        aria-label={`Jarak objek di ${side} robot`}
         aria-valuemin={0}
         aria-valuemax={RANGE_CM}
         aria-valuenow={known ? cm : undefined}

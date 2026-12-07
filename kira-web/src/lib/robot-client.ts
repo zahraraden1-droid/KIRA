@@ -1,4 +1,9 @@
-import type { PlantSnapshot, RobotCommand, RobotTelemetry } from "./types";
+import type {
+  MappingPayload,
+  PlantSnapshot,
+  RobotCommand,
+  RobotTelemetry,
+} from "./types";
 
 /**
  * Kontrak antara UI dan robot.
@@ -396,3 +401,46 @@ export const websocketRobotClient: RobotClient = new WebSocketRobotClient();
 export const robotClient: RobotClient = API_URL
   ? websocketRobotClient
   : mockRobotClient;
+
+function authHeaders(): Record<string, string> {
+  const token = tokenStorage() ?? websocketRobotClient.getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+/** Ambil file mapping aktif dari backend. null = belum ada mapping. */
+export async function fetchMapping(): Promise<MappingPayload | null> {
+  if (!API_URL) return null;
+  const res = await fetch(`${API_URL}/api/mapping`, {
+    headers: { ...authHeaders(), Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (res.status === 204) return null;
+  if (!res.ok) throw new Error(await readError(res, "Gagal memuat mapping."));
+  return (await res.json()) as MappingPayload;
+}
+
+/** Unggah SATU file mapping JSON; file lama otomatis diganti. */
+export async function uploadMapping(file: File): Promise<MappingPayload> {
+  if (!API_URL) {
+    throw new Error("Mapping hanya bisa diunggah saat terhubung ke backend.");
+  }
+  const form = new FormData();
+  form.append("file", file, file.name);
+  const res = await fetch(`${API_URL}/api/mapping`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: form,
+  });
+  if (!res.ok) throw new Error(await readError(res, "Gagal mengunggah mapping."));
+  return (await res.json()) as MappingPayload;
+}
+
+/** Hapus mapping aktif. */
+export async function deleteMapping(): Promise<void> {
+  if (!API_URL) return;
+  const res = await fetch(`${API_URL}/api/mapping`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await readError(res, "Gagal menghapus mapping."));
+}

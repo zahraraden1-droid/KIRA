@@ -32,10 +32,21 @@ export function describeCommand(cmd: RobotCommand): string {
         cmd.speed != null && cmd.dir !== "stop" ? ` · ${cmd.speed}/255` : "";
       return `Gerak: ${label}${speed}`;
     }
+    case "mode":
+      return cmd.mode === "auto"
+        ? "Mode: OTOMATIS (mapping + ultrasonik)"
+        : "Mode: MANUAL (kontroler website)";
     case "probe":
       return cmd.dir === "up" ? "Probe tanah: naik" : "Probe tanah: turun";
-    case "camera":
-      return cmd.dir === "left" ? "Kamera: putar kiri" : "Kamera: putar kanan";
+    case "camera": {
+      const label = {
+        up: "naik",
+        down: "turun",
+        left: "putar kiri",
+        right: "putar kanan",
+      }[cmd.dir];
+      return `Kamera: ${label}`;
+    }
     case "servo":
       const parts = [
         cmd.ch0 != null ? `CH0 ${cmd.ch0}°` : null,

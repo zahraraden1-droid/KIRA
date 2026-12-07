@@ -35,10 +35,23 @@ type API struct {
 	store    store.Store
 	sessions *session.Store
 	cam      *camFeed
+	mapping  *mappingStore
 }
 
 func New(cfg config.Config, log *slog.Logger, hub *ws.Hub, st store.Store, sessions *session.Store) *API {
-	return &API{cfg: cfg, log: log, hub: hub, store: st, sessions: sessions, cam: newCamFeed()}
+	mapping := newMappingStore(filepath.Join(cfg.DataDir, "mapping.json"))
+	if raw, _ := mapping.get(); len(raw) > 0 {
+		hub.SetMapping(raw)
+	}
+	return &API{
+		cfg:      cfg,
+		log:      log,
+		hub:      hub,
+		store:    st,
+		sessions: sessions,
+		cam:      newCamFeed(),
+		mapping:  mapping,
+	}
 }
 
 func (a *API) Router() http.Handler {
@@ -49,7 +62,7 @@ func (a *API) Router() http.Handler {
 	r.Use(a.logRequests)
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   a.cfg.CORSOrigins,
-		AllowedMethods:   []string{"GET", "POST", "OPTIONS"},
+		AllowedMethods:   []string{"GET", "POST", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Authorization", "Content-Type", "X-Device-Token", "X-Device-Id"},
 		ExposedHeaders:   []string{"Content-Length"},
 		AllowCredentials: false,
@@ -73,6 +86,11 @@ func (a *API) Router() http.Handler {
 		r.Get("/api/state", a.state)
 		r.Get("/api/telemetry", a.telemetryList)
 		r.Get("/ws/dashboard", a.hub.ServeDashboard)
+
+		// File mapping jalur otomatis (satu file aktif, bisa diganti).
+		r.Get("/api/mapping", a.mappingGet)
+		r.Post("/api/mapping", a.mappingUpload)
+		r.Delete("/api/mapping", a.mappingDelete)
 
 		// Debug kamera realtime (token boleh lewat ?token= supaya bisa dipakai <img src>)
 		r.Get("/api/cam/stream", a.camStream)

@@ -4,8 +4,9 @@ Sistem pemantauan tanaman dan kendali robot:
 
 - **Website** (Next.js + TypeScript) untuk melihat foto/sensor dan mengirim perintah.
 - **Backend** (Go + chi) sebagai satu-satunya WebSocket hub, penyimpan riwayat, dan jembatan ke Supabase.
-- **ESP32 Dev** menggerakkan 3 servo lewat PCA9685, 2 motor lewat modul driver **L298N**, membaca soil moisture, mengirim telemetry.
-- **ESP32-CAM** memakai Roboflow **hanya untuk deteksi objek**; foto disimpan saat objek terdeteksi (atau capture manual), lalu penyakit diprediksi model ML KIRA.
+- **ESP32 Dev** menggerakkan 3 servo lewat PCA9685 (CH0 kamera naik/turun, CH1 kamera kiri/kanan, CH2 probe tanah), 2 motor lewat modul driver **L298N**, membaca soil moisture + ultrasonik depan & belakang, mengirim telemetry.
+- **ESP32 Dev punya 2 mode**: **manual** (tuas website) dan **otomatis** (mengikuti file mapping + ultrasonik depan; probe turun otomatis saat pot terdeteksi ultrasonik belakang).
+- **ESP32-CAM** memakai Roboflow **hanya untuk deteksi objek**; foto disimpan saat objek terdeteksi (atau capture manual), lalu penyakit diprediksi model ML KIRA. CAM ikut menerima status mode dari backend.
 
 ```
                     ┌──────────────────────────────┐
@@ -101,6 +102,9 @@ curl http://localhost:8080/api/health
 | GET | `/ws/dashboard?token=` | sesi | WebSocket browser |
 | GET | `/ws/device?token=` | device | WebSocket ESP32 |
 | GET | `/media/*` | publik | foto mode lokal |
+| GET | `/api/mapping` | sesi | file mapping aktif + metadata (204 bila belum ada) |
+| POST | `/api/mapping` | sesi | unggah/ganti SATU file mapping JSON (multipart field `file`) |
+| DELETE | `/api/mapping` | sesi | hapus mapping aktif |
 | POST | `/api/cam/frame` | device | frame JPEG mentah dari ESP32-CAM (query `id,w,h,src`) |
 | GET | `/api/cam/stream?token=` | sesi | MJPEG realtime untuk `<img src>` |
 | GET | `/api/cam/latest.jpg?token=` | sesi | satu frame terakhir |
@@ -216,9 +220,9 @@ Board package: **esp32 by Espressif** (2.0.14+ atau 3.x). `esp32-camera` sudah t
 | SDA | GPIO 21 | |
 | SCL | GPIO 22 | |
 | V+ | +5V adaptor | **jangan** dari 3V3 ESP32 |
-| CH0 | Servo 1 | ikut grup sinkron |
-| CH1 | Servo 2 | ikut grup sinkron (arah sama) |
-| CH2 | Servo 3 | independen |
+| CH0 | Servo kamera tilt | menggerakkan kamera naik/turun |
+| CH1 | Servo kamera pan | memutar kamera kiri/kanan |
+| CH2 | Servo probe tanah | menurunkan/menaikkan probe |
 | OE | — | biarkan (active-low, internal pull-down) |
 
 - Pakai adaptor 5V minimal 2–3 A kalau 3 servo SG90 bergerak bersamaan.
@@ -268,15 +272,20 @@ Board package: **esp32 by Espressif** (2.0.14+ atau 3.x). `esp32-camera` sudah t
 | Soil moisture | VCC | 3V3 |
 | | GND | GND |
 | | AO | **GPIO 34** (ADC1) |
-| HC-SR04 (ultrasonik) | VCC | 5V |
+| HC-SR04 depan | VCC | 5V |
 | | GND | GND |
 | | TRIG | **GPIO 5** |
 | | ECHO | **GPIO 18** (lewat pembagi tegangan 1k/2k ke 3.3V) |
+| HC-SR04 belakang | VCC | 5V |
+| | GND | GND |
+| | TRIG | **GPIO 17** |
+| | ECHO | **GPIO 19** (lewat pembagi tegangan 1k/2k ke 3.3V) |
 
 - GPIO 34 hanya input, tanpa pull-up — memang untuk ADC.
 - Gunakan **ADC1** (32–39) karena ADC2 tidak bisa dipakai saat WiFi aktif.
-- HC-SR04 mengukur jarak hambatan di depan robot (cm). Output ECHO 5V diturunkan ke 3.3V dengan pembagi tegangan 1k/2k sebelum masuk GPIO 18 supaya ESP32 tidak rusak. Jangkauan efektif ±2–400 cm, timeout 20 ms (±3.4 m).
-- Ambang "objek dekat" default 20 cm (`OBSTACLE_CM`); firmware mengirim `distance`, `distanceValid`, `obstacle` tiap telemetry. Monitoring jarak ditampilkan di beranda (SensorCard) dan Controller (ProximityMeter).
+- HC-SR04 depan mengukur jarak hambatan di depan (cm). HC-SR04 belakang dipakai saat robot mundur: objek ≤ `REAR_OBSTACLE_CM` (20 cm) menghentikan motor, dan objek ≤ `POT_CM` (12 cm) menurunkan probe CH2 otomatis.
+- Kedua ECHO 5V diturunkan ke 3.3V dengan pembagi tegangan 1k/2k sebelum masuk GPIO 18/19 supaya ESP32 tidak rusak. Jangkauan efektif ±2–400 cm, timeout 20 ms (±3.4 m).
+- Ambang "objek dekat" default 20 cm (`OBSTACLE_CM`); firmware mengirim `distance`, `distanceValid`, `obstacle`, `rearDistance`, `rearDistanceValid`, `rearObstacle` tiap telemetry. Monitoring jarak ditampilkan di beranda (SensorCard) dan Controller (dua ProximityMeter).
 - Tidak ada sensor hujan pada node ini. Modul L298N dipakai sebagai driver 2 motor DC.
 
 ---
@@ -306,6 +315,49 @@ Cara kalibrasi:
 1. Upload, buka Serial Monitor **115200**.
 2. Lihat baris `[SENSOR] soil raw=...`.
 3. Catat nilai kering dan basah, masukkan ke 2 define di atas.
+
+Mode otomatis (sesuaikan dengan mekanik):
+
+```cpp
+#define OBSTACLE_CM       20   // jarak aman depan
+#define REAR_OBSTACLE_CM  20   // jarak aman belakang
+#define POT_CM            12   // objek belakang <= ini -> probe turun
+#define AUTO_SPEED       150   // duty maju otomatis
+#define PROBE_DOWN_ANGLE  25   // sudut probe turun (sesuaikan!)
+#define PROBE_UP_ANGLE    90   // sudut probe naik
+#define PROBE_HOLD_MS   2500   // probe naik lagi setelah 2,5 dtk
+```
+
+Mapping disimpan di backend sebagai **satu file JSON aktif** (maksimal 32 KB
+dan 48 langkah, sama dengan batas RAM firmware). Unggah dari halaman Controller
+(tombol **Unggah file** / **Ganti file**), lalu firmware langsung menerima
+mapping lewat WebSocket. Contoh file ada di `kira-web/public/mapping-contoh.json`
+(juga bisa diunduh dari halaman Controller).
+
+Format mapping:
+
+```json
+{
+  "name": "Kebun cabai A",
+  "loop": true,
+  "steps": [
+    { "action": "forward", "ms": 3000, "speed": 150 },
+    { "action": "turn_right", "ms": 700, "speed": 140 },
+    { "action": "backward", "ms": 900, "speed": 120 },
+    { "action": "probe_down", "angle": 25, "ms": 1500 },
+    { "action": "probe_up", "angle": 90, "ms": 1200 },
+    { "action": "camera", "ch0": 120, "ch1": 60, "ms": 400 },
+    { "action": "stop", "ms": 800 }
+  ]
+}
+```
+
+Action yang didukung: `forward`, `backward`, `turn_left`, `turn_right`, `stop`,
+`probe_down`, `probe_up`, `wait`, `camera`/`servo` (field `ch0`, `ch1`, `ch2`).
+`ms` = durasi langkah (milidetik). Karena robot belum punya encoder/IMU, mapping
+bersifat **open-loop berbasis waktu**; ultrasonik depan tetap punya hak veto
+untuk menghentikan dan menghindar. Tanpa mapping, mode otomatis berjalan
+patroli maju dan menghindar sendiri.
 
 Board: **ESP32 Dev Module** (Partition Scheme: **Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)** atau skema lain yang mendukung OTA).
 
@@ -416,10 +468,12 @@ Kalau muncul `401 Unauthorized api_key ... not authorized for serverless inferen
 4. Buka website → **Hubungkan robot** → masukkan password.
 5. Beranda menampilkan foto terakhir + kondisi kebun (soil moisture, status driver motor L298N, status kamera).
 6. Buka **Controller**:
+   - pilih **Mode robot**: **Manual** (tuas website) atau **Otomatis** (mapping + ultrasonik). Saat otomatis, tuas dinonaktifkan dan robot berjalan sendiri; tombol **Hentikan otomatis** kembali ke manual,
+   - unggah/ganti **file mapping** JSON. Satu file aktif; file baru langsung menggantikan yang lama dan dikirim ke firmware,
    - tuas analog untuk maju/mundur dan belok kiri/kanan (pivot) dengan kecepatan proporsional (semakin jauh digeser, semakin cepat). Posisi tuas terkunci: motor terus berjalan sampai tombol **Berhenti** ditekan,
-   - slider servo PCA9685 untuk kalibrasi (tiga servo CH0, CH1, CH2 yang masing-masing terpisah),
-   - probe tanah naik/turun,
-   - servo kamera kiri/kanan,
+   - radar jarak **depan** dan **belakang**; saat mundur, objek dekat menghentikan motor dan pot menurunkan probe otomatis,
+   - slider servo PCA9685 untuk kalibrasi (CH0 kamera naik/turun, CH1 kamera kiri/kanan, CH2 probe tanah),
+   - tombol kamera naik/turun, kamera kiri/kanan, dan probe tanah naik/turun,
    - **Vision AI**: isi target, klik **Mulai pantau**, atau **Foto + AI sekarang** untuk satu kali scan.
 7. Saat Roboflow di ESP32-CAM menemukan target/anomali:
    - ESP32-CAM menyimpan JPEG, mengunggah ke backend (`POST /api/snapshots`),
@@ -441,8 +495,11 @@ Kalau muncul `401 Unauthorized api_key ... not authorized for serverless inferen
 ### Dashboard (browser) → server
 
 ```json
+{"type":"mode","mode":"auto"}
+{"type":"mode","mode":"manual"}
 {"type":"move","dir":"forward","speed":180,"id":"...","ts":123}
 {"type":"probe","dir":"down"}
+{"type":"camera","dir":"up"}
 {"type":"camera","dir":"left"}
 {"type":"servo","ch0":120,"ch1":60,"ch2":45}
 {"type":"ai","armed":true,"target":"person"}
@@ -464,14 +521,26 @@ Server membalas `{"type":"ack","id":"...","forwarded":true}` atau `{"type":"erro
 ### Device → server
 
 ```json
-{"type":"hello","deviceId":"kira-01-dev","kind":"esp32dev","firmware":"1.3.0","ip":"192.168.1.50"}
+{"type":"hello","deviceId":"kira-01-dev","kind":"esp32dev","firmware":"1.6.0","ip":"192.168.1.50"}
 {"type":"telemetry","soil":48,"soilRaw":1980,"distance":35,"distanceValid":true,"obstacle":false,
- "ch0":90,"ch1":90,"ch2":90,
+ "rearDistance":8,"rearDistanceValid":true,"rearObstacle":true,
+ "mode":"auto","autoState":"step","mappingName":"Kebun cabai A","mappingSteps":12,
+ "probeAuto":true,"ch0":90,"ch1":90,"ch2":25,
  "motor":180,"motorTarget":180,"motorLeft":180,"motorRight":180,
  "motorLeftTarget":180,"motorRightTarget":180,"rssi":-55,"uptime":300}
-{"type":"ai_status","armed":true,"busy":false,"target":"person"}
+{"type":"ai_status","armed":true,"busy":false,"mode":"auto","target":"person"}
 {"type":"detection","class":"person","confidence":0.87,"count":2,"imageUrl":"https://.../foto.jpg"}
 ```
+
+Mapping dikirim server ke device sebagai:
+
+```json
+{"type":"mapping","mapping":{"name":"Kebun cabai A","loop":true,"steps":[...]}}
+```
+
+Saat mapping diganti lewat REST, server mengirim pesan `mapping` ke semua device
+dan menyiarkan `mapping_updated` (berisi `meta`, tanpa file penuh) ke dashboard.
+Device baru menerima mapping aktif tepat setelah `hello_ack`.
 
 ### Relay daya robot (ESP32-CAM)
 

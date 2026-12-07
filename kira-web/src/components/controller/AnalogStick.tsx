@@ -10,6 +10,8 @@ interface Props {
   /** Dua motor L298N: sumbu X untuk belok kiri/kanan (pivot). */
   turnEnabled?: boolean;
   maxSpeed?: number;
+  /** Nonaktifkan tuas saat mode otomatis aktif. */
+  disabled?: boolean;
 }
 
 const DEADZONE = 0.12;
@@ -28,6 +30,7 @@ export default function AnalogStick({
   onMove,
   turnEnabled = true,
   maxSpeed = 255,
+  disabled = false,
 }: Props) {
   const padRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
@@ -115,6 +118,18 @@ export default function AnalogStick({
     emit(0, 0, true);
   }, [emit, updatePosition]);
 
+  // Saat tuas dinonaktifkan (mode otomatis), kembalikan posisi visual ke
+  // tengah supaya tidak terlihat "terkunci" di arah lama. Tidak mengirim
+  // perintah apa pun: motor sudah dihentikan oleh pergantian mode.
+  useEffect(() => {
+    if (!disabled) return;
+    draggingRef.current = false;
+    setDragging(false);
+    updatePosition(0, 0);
+    lastDir.current = "stop";
+    lastSpeed.current = 0;
+  }, [disabled, updatePosition]);
+
   // Dukungan keyboard: panah/WASD menggeser tuas dan ikut terkunci.
   // Escape atau spasi menghentikan motor.
   useEffect(() => {
@@ -142,6 +157,7 @@ export default function AnalogStick({
     };
 
     const down = (e: KeyboardEvent) => {
+      if (disabled) return;
       if (e.key === "Escape" || e.key === " ") {
         e.preventDefault();
         stop();
@@ -159,7 +175,7 @@ export default function AnalogStick({
 
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
-  }, [emit, stop, turnEnabled, updatePosition]);
+  }, [disabled, emit, stop, turnEnabled, updatePosition]);
 
   // Jangan tinggalkan motor berputar kalau komponen dilepas.
   useEffect(() => () => emit(0, 0, true), [emit]);
@@ -185,16 +201,16 @@ export default function AnalogStick({
         aria-label="Tuas analog gerak robot"
         className={`relative size-56 touch-none select-none rounded-full border border-white/10 bg-gradient-to-b from-olive-800 to-ink shadow-[inset_0_2px_28px_rgba(0,0,0,0.65)] transition-shadow ${
           dragging ? "ring-4 ring-gold/25" : ""
-        }`}
+        } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
         onPointerDown={(e) => {
-          if (e.button !== 0) return;
+          if (disabled || e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           draggingRef.current = true;
           setDragging(true);
           updateFromEvent(e);
         }}
         onPointerMove={(e) => {
-          if (draggingRef.current) updateFromEvent(e);
+          if (!disabled && draggingRef.current) updateFromEvent(e);
         }}
         onPointerUp={release}
         onPointerCancel={release}
@@ -223,8 +239,9 @@ export default function AnalogStick({
           <span className="font-mono text-gold">· {speedPct}%</span>
         </p>
         <p className="mt-1.5 max-w-56 text-xs leading-relaxed text-cream/60">
-          Tuas mengunci di posisi terakhir: motor terus berjalan sampai Anda
-          menekan Berhenti. Semakin jauh dari tengah, semakin cepat.
+          {disabled
+            ? "Mode otomatis aktif. Pindah ke manual untuk memakai tuas."
+            : "Tuas mengunci di posisi terakhir: motor terus berjalan sampai Anda menekan Berhenti. Semakin jauh dari tengah, semakin cepat."}
         </p>
         {!turnEnabled && (
           <p className="mt-1 max-w-56 text-xs text-cream/50">
@@ -236,7 +253,7 @@ export default function AnalogStick({
       <button
         type="button"
         onClick={stop}
-        disabled={!moving}
+        disabled={disabled || !moving}
         className="flex items-center gap-2 rounded-full bg-alert px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-alert/90 disabled:cursor-not-allowed disabled:bg-white/5 disabled:text-cream/50"
       >
         <Square className="size-4" aria-hidden="true" />
