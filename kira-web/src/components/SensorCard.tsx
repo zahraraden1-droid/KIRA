@@ -22,7 +22,7 @@ const REAR_STOP_CM = 20;
 function Bar({ value, tone }: { value: number; tone: string }) {
   const safe = Math.max(0, Math.min(100, value));
   return (
-    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-cream/10">
+    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-mist/10">
       <div
         className={`h-full rounded-full transition-[width] duration-500 ${tone}`}
         style={{ width: `${safe}%` }}
@@ -95,25 +95,25 @@ export default function SensorCard() {
   return (
     <section
       aria-labelledby="sensor-title"
-      className="overflow-hidden rounded-3xl border border-olive-300/10 bg-gradient-to-b from-olive-900/70 to-ink/80 p-5 shadow-panel sm:p-6"
+      className="overflow-hidden rounded-3xl border border-teal-300/10 bg-gradient-to-b from-teal-900/70 to-navy/80 p-5 shadow-panel sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2
             id="sensor-title"
-            className="font-display text-lg font-bold text-cream"
+            className="font-display text-lg font-bold text-mist"
           >
             Kondisi kebun
           </h2>
-          <p className="mt-0.5 text-sm text-cream/50">
+          <p className="mt-0.5 text-sm text-mist/50">
             Pembacaan terakhir dari node ESP32.
           </p>
         </div>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
             data
-              ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-              : "border-cream/10 bg-cream/[0.04] text-cream/50"
+              ? "border-teal-300/30 bg-teal-500/15 text-teal-200"
+              : "border-mist/10 bg-mist/[0.04] text-mist/50"
           }`}
         >
           <Radio
@@ -125,29 +125,29 @@ export default function SensorCard() {
       </div>
 
       <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-cream/5 bg-ink/40 p-4">
-          <dt className="flex items-center gap-1.5 text-sm text-cream/50">
-            <Sprout className="size-4 text-olive-300" aria-hidden="true" />
+        <div className="rounded-2xl border border-mist/5 bg-navy/40 p-4">
+          <dt className="flex items-center gap-1.5 text-sm text-mist/50">
+            <Sprout className="size-4 text-soil" aria-hidden="true" />
             Kelembapan tanah
           </dt>
-          <dd className="mt-1 font-display text-3xl font-bold text-cream">
+          <dd className="mt-1 font-display text-3xl font-bold text-mist">
             {data ? `${Math.round(soil)}%` : "—"}
           </dd>
           <Bar
             value={soil}
-            tone="bg-gradient-to-r from-gold-dark via-gold to-gold-light"
+            tone="bg-gradient-to-r from-aqua-dark via-aqua to-aqua-light"
           />
-          <p className="mt-2 text-xs text-cream/50">
+          <p className="mt-2 text-xs text-mist/50">
             {data ? `ADC ${data.soilRaw}` : "Menunggu data sensor"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-cream/5 bg-ink/40 p-4">
-          <dt className="flex items-center gap-1.5 text-sm text-cream/50">
-            <Cog className="size-4 text-olive-300" aria-hidden="true" />
+        <div className="rounded-2xl border border-mist/5 bg-navy/40 p-4">
+          <dt className="flex items-center gap-1.5 text-sm text-mist/50">
+            <Cog className="size-4 text-teal-300" aria-hidden="true" />
             Driver motor L298N
           </dt>
-          <dd className="mt-1 font-display text-3xl font-bold text-cream">
+          <dd className="mt-1 font-display text-3xl font-bold text-mist">
             {motorText}
           </dd>
           <Bar
@@ -155,35 +155,35 @@ export default function SensorCard() {
             tone={
               left < 0 || right < 0
                 ? "bg-gradient-to-r from-alert/70 to-alert"
-                : "bg-gradient-to-r from-olive-500 to-olive-300"
+                : "bg-gradient-to-r from-teal-500 to-teal-300"
             }
           />
-          <p className="mt-2 text-xs text-cream/50">
+          <p className="mt-2 text-xs text-mist/50">
             L298N &middot; 2 motor &middot; L {data ? signed(left) : "—"} / R{" "}
             {data ? signed(right) : "—"}
           </p>
         </div>
       </dl>
 
-      <div className="mt-4 rounded-2xl border border-cream/5 bg-ink/40 p-4">
+      <div className="mt-4 rounded-2xl border border-mist/5 bg-navy/40 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-sm text-cream/50">
-            <Radar className="size-4 text-olive-300" aria-hidden="true" />
+          <p className="flex items-center gap-1.5 text-sm text-mist/50">
+            <Radar className="size-4 text-teal-300" aria-hidden="true" />
             Jarak objek &middot; HC-SR04
           </p>
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-cream/35">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-mist/35">
             0–150 cm &middot; dekat = berhenti
           </span>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-cream/[0.06] bg-cream/[0.02] p-3.5">
+          <div className="rounded-2xl border border-mist/[0.06] bg-mist/[0.02] p-3.5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mist/45">
                 Ultrasonik depan
               </p>
               <ArrowDownUp
-                className="size-3.5 text-olive-300"
+                className="size-3.5 text-teal-300"
                 aria-hidden="true"
               />
             </div>
@@ -196,13 +196,13 @@ export default function SensorCard() {
             />
           </div>
 
-          <div className="rounded-2xl border border-cream/[0.06] bg-cream/[0.02] p-3.5">
+          <div className="rounded-2xl border border-mist/[0.06] bg-mist/[0.02] p-3.5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mist/45">
                 Ultrasonik belakang
               </p>
               <ArrowDownUp
-                className="size-3.5 rotate-180 text-olive-300"
+                className="size-3.5 rotate-180 text-teal-300"
                 aria-hidden="true"
               />
             </div>
@@ -216,34 +216,34 @@ export default function SensorCard() {
           </div>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-cream/45">
+        <p className="mt-3 text-xs leading-relaxed text-mist/45">
           Skala jarak: 0–20 cm robot berhenti, 21–50 cm pelan, di atas 50 cm
           jalur aman. Sensor depan mencegah tabrakan; sensor belakang
           menghentikan mundur dan menurunkan probe saat pot terdeteksi.
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-cream/[0.07] pt-4 text-center text-xs text-cream/55 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-mist/[0.07] pt-4 text-center text-xs text-mist/55 sm:grid-cols-3 lg:grid-cols-6">
         <div>
-          <div className="font-mono text-sm font-semibold text-cream">
+          <div className="font-mono text-sm font-semibold text-mist">
             {data ? `${data.ch0}°` : "—"}
           </div>
           Servo CH0
         </div>
         <div>
-          <div className="font-mono text-sm font-semibold text-cream">
+          <div className="font-mono text-sm font-semibold text-mist">
             {data ? `${data.ch1}°` : "—"}
           </div>
           Servo CH1
         </div>
         <div>
-          <div className="font-mono text-sm font-semibold text-gold">
+          <div className="font-mono text-sm font-semibold text-aqua">
             {data ? `${data.ch2}°` : "—"}
           </div>
           Probe CH2
         </div>
         <div>
-          <div className="font-mono text-sm font-semibold text-cream">
+          <div className="font-mono text-sm font-semibold text-mist">
             {data
               ? `${signed(leftTarget)} / ${signed(rightTarget)}`
               : "—"}
@@ -251,7 +251,7 @@ export default function SensorCard() {
           Target kiri / kanan
         </div>
         <div>
-          <div className="flex items-center justify-center gap-1 font-semibold text-cream">
+          <div className="flex items-center justify-center gap-1 font-semibold text-mist">
             <Wifi className="size-3" aria-hidden="true" />
             {data ? (data.camOnline ? "Kamera siap" : "Kamera off") : "—"}
           </div>
@@ -260,7 +260,7 @@ export default function SensorCard() {
             : "Status kamera"}
         </div>
         <div>
-          <div className="font-mono text-sm font-semibold text-cream">
+          <div className="font-mono text-sm font-semibold text-mist">
             {data ? `${Math.round(data.rssi)} dBm` : "—"}
           </div>
           Sinyal robot

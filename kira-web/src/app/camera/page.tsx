@@ -1,5 +1,6 @@
 "use client";
 
+import { diseaseStyle } from "@/lib/disease";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -39,10 +40,10 @@ const timeNow = () =>
 
 const chip = (on: boolean | undefined, good = true) =>
   on === undefined
-    ? "border-cream/10 bg-cream/5 text-cream/50"
+    ? "border-mist/10 bg-mist/5 text-mist/50"
     : on === good
-      ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-      : "border-cream/10 bg-cream/5 text-cream/50";
+      ? "border-teal-300/30 bg-teal-300/10 text-teal-300"
+      : "border-mist/10 bg-mist/5 text-mist/50";
 
 function Chip({
   label,
@@ -211,19 +212,19 @@ export default function CameraDebugPage() {
   if (!connected) {
     return (
       <div className="relative mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 py-20 text-center">
-        <span className="relative flex size-16 items-center justify-center rounded-2xl border border-gold/20 bg-olive-900 text-gold shadow-glow">
+        <span className="relative flex size-16 items-center justify-center rounded-2xl border border-aqua/20 bg-teal-900 text-aqua shadow-glow">
           <Lock className="size-7" aria-hidden="true" />
         </span>
-        <h1 className="relative mt-6 font-display text-2xl font-bold text-cream">
+        <h1 className="relative mt-6 font-display text-2xl font-bold text-mist">
           Hubungkan robot dulu
         </h1>
-        <p className="relative mt-2 text-cream/55">
+        <p className="relative mt-2 text-mist/55">
           Halaman debug kamera aktif saat robot terhubung. Kembali ke beranda
           lalu tekan Hubungkan robot.
         </p>
         <Link
           href="/"
-          className="relative mt-6 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink"
+          className="relative mt-6 rounded-full bg-aqua px-5 py-2.5 text-sm font-semibold text-navy"
         >
           Ke beranda
         </Link>
@@ -232,18 +233,18 @@ export default function CameraDebugPage() {
   }
 
   const btn =
-    "inline-flex items-center gap-2 rounded-full border border-cream/10 bg-cream/5 px-4 py-2 text-sm font-semibold text-cream transition-colors hover:bg-cream/10";
+    "inline-flex items-center gap-2 rounded-full border border-mist/10 bg-mist/5 px-4 py-2 text-sm font-semibold text-mist transition-colors hover:bg-mist/10";
   const btnGold =
-    "inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-ink transition-opacity hover:opacity-90";
+    "inline-flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-semibold text-navy transition-opacity hover:opacity-90";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-cream">
+          <h1 className="font-display text-2xl font-bold text-mist">
             Debug Kamera
           </h1>
-          <p className="text-sm text-cream/55">
+          <p className="text-sm text-mist/55">
             Tampilan realtime ESP32-CAM dan kotak deteksi Roboflow untuk
             troubleshooting.
           </p>
@@ -269,7 +270,7 @@ export default function CameraDebugPage() {
         {/* ---------- Viewer ---------- */}
         <section className="space-y-4">
           <div
-            className="relative w-full overflow-hidden rounded-2xl border border-cream/10 bg-ink-950"
+            className="relative w-full overflow-hidden rounded-2xl border border-mist/10 bg-navy-950"
             style={{ aspectRatio: `${frameW} / ${frameH}` }}
           >
             {streamUrl && !streamError ? (
@@ -283,7 +284,7 @@ export default function CameraDebugPage() {
                 onError={() => setStreamError(true)}
               />
             ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-cream/45">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-mist/45">
                 <VideoOff className="size-8" aria-hidden="true" />
                 <p className="text-sm">
                   {streamError
@@ -312,7 +313,9 @@ export default function CameraDebugPage() {
                 aria-label="Kotak deteksi"
               >
                 {result.preds.map((p, i) => {
-                  const color = p.t ? "#C2C5AA" : "#A68A64";
+                  const d = diseaseStyle(p.c);
+                  const color =
+                    d.key !== "other" ? d.hex : p.t ? "#80ED99" : "#0AD1C8";
                   const fs = Math.max(11, (result.h || frameH) / 24);
                   return (
                     <g key={i} opacity={stale ? 0.45 : 1}>
@@ -345,7 +348,7 @@ export default function CameraDebugPage() {
             )}
 
             <div className="absolute left-3 top-3 flex flex-wrap gap-2 text-[11px] font-semibold">
-              <span className="rounded-md bg-black/60 px-2 py-1 text-cream">
+              <span className="rounded-md bg-navy-950/80 px-2 py-1 text-mist">
                 {frame ? `frame #${frame.id} · ${frame.src}` : "belum ada frame"}
               </span>
               {stale && showBoxes && (
@@ -356,7 +359,7 @@ export default function CameraDebugPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-cream/60">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-mist/60">
             <span>{clientFps.toFixed(1)} fps diterima</span>
             <span>·</span>
             <span>{frame ? `${(frame.size / 1024).toFixed(1)} KB` : "-"}</span>
@@ -383,12 +386,12 @@ export default function CameraDebugPage() {
               )}
               {previewOn ? "Preview nyala" : "Preview mati"}
             </button>
-            <label className="inline-flex items-center gap-2 rounded-full border border-cream/10 bg-cream/5 px-3 py-2 text-sm text-cream">
+            <label className="inline-flex items-center gap-2 rounded-full border border-mist/10 bg-mist/5 px-3 py-2 text-sm text-mist">
               fps
               <select
                 value={fps}
                 onChange={(e) => setFps(Number(e.target.value))}
-                className="rounded bg-ink px-1 text-cream"
+                className="rounded bg-navy px-1 text-mist"
               >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>
@@ -454,7 +457,7 @@ export default function CameraDebugPage() {
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               placeholder={camStatus?.target || "target class, pisahkan koma"}
-              className="min-w-0 flex-1 rounded-full border border-cream/10 bg-cream/5 px-4 py-2 text-sm text-cream placeholder:text-cream/30"
+              className="min-w-0 flex-1 rounded-full border border-mist/10 bg-mist/5 px-4 py-2 text-sm text-mist placeholder:text-mist/30"
             />
             <button type="submit" className={btn}>
               Terapkan target
@@ -464,43 +467,43 @@ export default function CameraDebugPage() {
 
         {/* ---------- Sidebar ---------- */}
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-cream/10 bg-cream/[0.03] p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-cream">
+          <div className="rounded-2xl border border-mist/10 bg-mist/[0.03] p-4">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-mist">
               <Camera className="size-4" aria-hidden="true" /> Hasil AI terakhir
             </h2>
             {result ? (
               <div className="mt-3 space-y-3 text-sm">
-                <div className="grid grid-cols-2 gap-2 text-cream/70">
+                <div className="grid grid-cols-2 gap-2 text-mist/70">
                   <span>
                     HTTP{" "}
-                    <b className={result.http === 200 ? "text-emerald-300" : "text-red-300"}>
+                    <b className={result.http === 200 ? "text-teal-300" : "text-danger-text"}>
                       {result.http}
                     </b>
                   </span>
                   <span>
-                    Waktu <b className="text-cream">{result.ms} ms</b>
+                    Waktu <b className="text-mist">{result.ms} ms</b>
                   </span>
                   <span>
-                    Deteksi <b className="text-cream">{result.n}</b>
+                    Deteksi <b className="text-mist">{result.n}</b>
                   </span>
                   <span>
                     Cocok{" "}
-                    <b className={result.matched ? "text-emerald-300" : "text-cream"}>
+                    <b className={result.matched ? "text-teal-300" : "text-mist"}>
                       {result.matched ? "ya" : "tidak"}
                     </b>
                   </span>
                 </div>
-                <p className="text-xs text-cream/50">
-                  Target: <span className="text-cream/80">{result.target || "-"}</span>
+                <p className="text-xs text-mist/50">
+                  Target: <span className="text-mist/80">{result.target || "-"}</span>
                 </p>
                 {diag && (
                   <p
                     className={`rounded-lg border px-3 py-2 text-xs ${
                       diag.level === "ok"
-                        ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                        ? "border-teal-300/30 bg-teal-300/10 text-teal-200"
                         : diag.level === "warn"
-                          ? "border-amber-400/30 bg-amber-400/10 text-amber-200"
-                          : "border-red-400/30 bg-red-400/10 text-red-200"
+                          ? "border-warn/30 bg-warn/10 text-warn-text"
+                          : "border-alert/30 bg-alert/10 text-danger-text"
                     }`}
                   >
                     {diag.text}
@@ -511,12 +514,12 @@ export default function CameraDebugPage() {
                     {result.preds.map((p, i) => (
                       <li
                         key={i}
-                        className="flex items-center justify-between gap-2 rounded-md bg-cream/5 px-2 py-1"
+                        className="flex items-center justify-between gap-2 rounded-md bg-mist/5 px-2 py-1"
                       >
-                        <span className={p.t ? "text-emerald-300" : "text-cream/80"}>
+                        <span className={p.t ? "text-teal-300" : "text-mist/80"}>
                           {p.c}
                         </span>
-                        <span className="text-cream/60">
+                        <span className="text-mist/60">
                           {Math.round(p.cf * 100)}% · {p.w}×{p.h}
                         </span>
                       </li>
@@ -525,39 +528,39 @@ export default function CameraDebugPage() {
                 )}
               </div>
             ) : (
-              <p className="mt-3 text-sm text-cream/45">
+              <p className="mt-3 text-sm text-mist/45">
                 Belum ada hasil. Tekan “Scan AI sekarang”.
               </p>
             )}
           </div>
 
-          <div className="rounded-2xl border border-cream/10 bg-cream/[0.03] p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-cream">
+          <div className="rounded-2xl border border-mist/10 bg-mist/[0.03] p-4">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-mist">
               <Activity className="size-4" aria-hidden="true" /> Kesehatan ESP32-CAM
             </h2>
-            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-cream/60">
+            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-mist/60">
               <dt>WiFi RSSI</dt>
-              <dd className="text-cream">{camStatus?.rssi ?? result?.rssi ?? "-"} dBm</dd>
+              <dd className="text-mist">{camStatus?.rssi ?? result?.rssi ?? "-"} dBm</dd>
               <dt>Heap bebas</dt>
-              <dd className="text-cream">
+              <dd className="text-mist">
                 {camStatus?.heap != null ? `${Math.round(camStatus.heap / 1024)} KB` : "-"}
               </dd>
               <dt>PSRAM bebas</dt>
-              <dd className="text-cream">
+              <dd className="text-mist">
                 {camStatus?.psram != null ? `${Math.round(camStatus.psram / 1024)} KB` : "-"}
               </dd>
               <dt>Uptime</dt>
-              <dd className="text-cream">{camStatus?.uptime ?? "-"} dtk</dd>
+              <dd className="text-mist">{camStatus?.uptime ?? "-"} dtk</dd>
               <dt>IP</dt>
-              <dd className="text-cream">{camStatus?.ip ?? "-"}</dd>
+              <dd className="text-mist">{camStatus?.ip ?? "-"}</dd>
               <dt>Firmware</dt>
-              <dd className="text-cream">{camStatus?.fw ?? "-"}</dd>
+              <dd className="text-mist">{camStatus?.fw ?? "-"}</dd>
               <dt>Interval scan</dt>
-              <dd className="text-cream">
+              <dd className="text-mist">
                 {camStatus?.interval != null ? `${camStatus.interval / 1000} dtk` : "-"}
               </dd>
             </dl>
-            <p className="mt-3 text-[11px] text-cream/40">
+            <p className="mt-3 text-[11px] text-mist/40">
               Preview berhenti sementara saat CAM sedang scan AI (kamera dan
               TLS memakai memori bersama).
             </p>
@@ -566,29 +569,29 @@ export default function CameraDebugPage() {
       </div>
 
       {/* ---------- Log ---------- */}
-      <section className="mt-6 rounded-2xl border border-cream/10 bg-cream/[0.03] p-4">
+      <section className="mt-6 rounded-2xl border border-mist/10 bg-mist/[0.03] p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-cream">Log kejadian</h2>
-          <button type="button" className="text-xs text-cream/50 hover:text-cream" onClick={() => setLog([])}>
+          <h2 className="text-sm font-semibold text-mist">Log kejadian</h2>
+          <button type="button" className="text-xs text-mist/50 hover:text-mist" onClick={() => setLog([])}>
             Bersihkan
           </button>
         </div>
         <ul className="mt-3 max-h-64 space-y-1 overflow-y-auto font-mono text-xs">
-          {log.length === 0 && <li className="text-cream/40">Belum ada kejadian.</li>}
+          {log.length === 0 && <li className="text-mist/40">Belum ada kejadian.</li>}
           {log.map((l) => (
             <li
               key={l.id}
               className={
                 l.kind === "error"
-                  ? "text-red-300"
+                  ? "text-danger-text"
                   : l.kind === "warn"
-                    ? "text-amber-300"
+                    ? "text-warn-text"
                     : l.kind === "ai"
-                      ? "text-emerald-300"
-                      : "text-cream/70"
+                      ? "text-teal-300"
+                      : "text-mist/70"
               }
             >
-              <span className="text-cream/35">{l.time}</span> {l.text}
+              <span className="text-mist/35">{l.time}</span> {l.text}
             </li>
           ))}
         </ul>

@@ -2,27 +2,132 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  background: #12160f;
+/*
+ * TEMA KIRA — nilai "R G B" supaya bisa dipakai bersama modifier opacity.
+ * Gelap = default (demo/presentasi). Terang = untuk dipakai di kebun (kontras
+ * tinggi di bawah matahari). Dipilih lewat atribut data-theme pada <html>.
+ */
+:root {
   color-scheme: dark;
+
+  --navy: 15 30 49;
+  --navy-800: 21 40 63;
+  --navy-900: 15 30 49;
+  --navy-950: 8 18 31;
+
+  --teal-50: 234 251 247;
+  --teal-100: 210 248 236;
+  --teal-200: 180 245 200;
+  --teal-300: 128 237 153; /* #80ED99 */
+  --teal-400: 69 223 177; /* #45DFB1 */
+  --teal-500: 20 145 155; /* #14919B */
+  --teal-600: 15 126 139;
+  --teal-700: 11 100 119; /* #0B6477 */
+  --teal-800: 22 79 103;
+  --teal-900: 33 58 87; /* #213A57 */
+  --teal-950: 22 42 66;
+
+  --aqua: 10 209 200; /* #0AD1C8 */
+  --aqua-light: 69 223 177;
+  --aqua-dark: 20 145 155;
+
+  --mist: 232 250 245;
+  --safe: 128 237 153;
+  --soil: 192 138 91;
+
+  --warn: 244 185 66;
+  --warn-light: 255 210 122;
+  --warn-dark: 201 138 20;
+  --warn-text: 255 210 122;
+  --alert: 239 107 87;
+  --danger-text: 252 165 165;
+
+  --d-healthy: 128 237 153;
+  --d-curl: 244 185 66;
+  --d-spot: 239 107 87;
+  --d-whitefly: 167 139 250;
+  --d-yellowish: 250 204 21;
+
+  --glow-1: rgb(69 223 177 / 0.16);
+  --glow-2: rgb(10 209 200 / 0.09);
+  --glow-3: rgb(33 58 87 / 0.7);
+  --thumb: 232 250 245;
+  --track: rgb(232 250 245 / 0.12);
+  --shadow-inset: rgb(0 0 0 / 0.65);
+  --shadow-drop: rgb(0 0 0 / 0.95);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --navy: 243 248 245; /* #F3F8F5 */
+  --navy-800: 255 255 255;
+  --navy-900: 243 248 245;
+  --navy-950: 226 238 233;
+
+  /* Skala dibalik: angka kecil = teks gelap, angka besar = permukaan terang. */
+  --teal-50: 11 61 46;
+  --teal-100: 15 77 56;
+  --teal-200: 20 83 45;
+  --teal-300: 21 128 61;
+  --teal-400: 13 148 136;
+  --teal-500: 15 138 148;
+  --teal-600: 20 145 155;
+  --teal-700: 207 230 223;
+  --teal-800: 225 239 234;
+  --teal-900: 255 255 255;
+  --teal-950: 243 248 245;
+
+  --aqua: 11 100 119; /* #0B6477 */
+  --aqua-light: 15 126 139;
+  --aqua-dark: 8 74 89;
+
+  --mist: 33 58 87; /* #213A57 */
+  --safe: 22 163 74;
+  --soil: 139 94 60; /* #8B5E3C */
+
+  --warn: 217 119 6;
+  --warn-light: 245 158 11;
+  --warn-dark: 180 83 9;
+  --warn-text: 146 64 14;
+  --alert: 217 69 48;
+  --danger-text: 185 28 28;
+
+  --d-healthy: 21 128 61;
+  --d-curl: 180 83 9;
+  --d-spot: 199 62 43;
+  --d-whitefly: 109 40 217;
+  --d-yellowish: 161 98 7;
+
+  --glow-1: rgb(10 209 200 / 0.14);
+  --glow-2: rgb(128 237 153 / 0.2);
+  --glow-3: rgb(20 145 155 / 0.1);
+  --thumb: 255 255 255;
+  --track: rgb(33 58 87 / 0.14);
+  --shadow-inset: rgb(33 58 87 / 0.16);
+  --shadow-drop: rgb(33 58 87 / 0.22);
+}
+
+html {
+  background: rgb(var(--navy));
 }
 
 body {
-  @apply bg-ink text-cream antialiased;
+  @apply bg-navy text-mist antialiased;
   background-image:
-    radial-gradient(1100px 620px at 8% -8%, rgba(101, 109, 74, 0.2), transparent 62%),
-    radial-gradient(900px 520px at 100% 0%, rgba(166, 138, 100, 0.07), transparent 58%),
-    radial-gradient(760px 460px at 50% 110%, rgba(51, 61, 41, 0.45), transparent 65%);
+    radial-gradient(1100px 620px at 8% -8%, var(--glow-1), transparent 62%),
+    radial-gradient(900px 520px at 100% 0%, var(--glow-2), transparent 58%),
+    radial-gradient(760px 460px at 50% 110%, var(--glow-3), transparent 65%);
   background-attachment: fixed;
 }
 
 ::selection {
-  background: #b6ad90;
-  color: #12160f;
+  background: rgb(var(--aqua-light));
+  color: rgb(var(--navy));
 }
 
 :focus-visible {
-  outline: 3px solid #b6ad90;
+  outline: 3px solid rgb(var(--aqua-light));
   outline-offset: 2px;
 }
 
@@ -34,10 +139,10 @@ input[type="range"] {
   border-radius: 9999px;
   background: linear-gradient(
     to right,
-    #a68a64 0%,
-    #a68a64 var(--range-progress, 50%),
-    rgba(237, 233, 220, 0.12) var(--range-progress, 50%),
-    rgba(237, 233, 220, 0.12) 100%
+    rgb(var(--aqua)) 0%,
+    rgb(var(--aqua)) var(--range-progress, 50%),
+    var(--track) var(--range-progress, 50%),
+    var(--track) 100%
   );
 }
 
@@ -47,24 +152,24 @@ input[type="range"]::-webkit-slider-thumb {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #ede9dc;
-  border: 4px solid #a68a64;
+  background: rgb(var(--thumb));
+  border: 4px solid rgb(var(--aqua));
   cursor: pointer;
-  box-shadow: 0 0 0 4px rgba(166, 138, 100, 0.16);
+  box-shadow: 0 0 0 4px rgb(var(--aqua) / 0.16);
 }
 
 input[type="range"]::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #ede9dc;
-  border: 4px solid #a68a64;
+  background: rgb(var(--thumb));
+  border: 4px solid rgb(var(--aqua));
   cursor: pointer;
 }
 
 /* Scrollbar gelap yang senada */
 * {
-  scrollbar-color: rgba(166, 138, 100, 0.45) transparent;
+  scrollbar-color: rgb(var(--aqua) / 0.45) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -73,9 +178,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(166, 138, 100, 0.4);
+  background: rgb(var(--aqua) / 0.4);
   border-radius: 9999px;
-  border: 2px solid #12160f;
+  border: 2px solid rgb(var(--navy));
 }
 
 ::-webkit-scrollbar-track {
@@ -85,15 +190,15 @@ input[type="range"]::-moz-range-thumb {
 @layer components {
   /* Permukaan panel seragam dengan nuansa hijau hutan KIRA. */
   .panel {
-    @apply rounded-3xl border border-olive-300/10 bg-gradient-to-b from-olive-900/70 to-ink/80 shadow-panel;
+    @apply rounded-3xl border border-teal-300/10 bg-gradient-to-b from-teal-900/70 to-navy/80 shadow-panel;
   }
 
   .panel-inset {
-    @apply rounded-2xl border border-cream/[0.06] bg-ink/40;
+    @apply rounded-2xl border border-mist/[0.06] bg-navy/40;
   }
 
   .chip-soft {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-cream/10 bg-cream/[0.04] px-2.5 py-1 text-xs font-semibold text-cream/55;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-mist/10 bg-mist/[0.04] px-2.5 py-1 text-xs font-semibold text-mist/55;
   }
 }
 

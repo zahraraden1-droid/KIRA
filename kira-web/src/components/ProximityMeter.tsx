@@ -10,16 +10,16 @@ const WARN_CM = 50;
 type Zone = "unknown" | "safe" | "warn" | "danger";
 
 const CHIP: Record<Zone, string> = {
-  unknown: "border-cream/10 bg-cream/[0.04] text-cream/50",
-  safe: "border-olive-300/30 bg-olive-500/15 text-olive-200",
-  warn: "border-gold/40 bg-gold/10 text-gold-light",
-  danger: "border-alert/40 bg-alert/10 text-red-300",
+  unknown: "border-mist/10 bg-mist/[0.04] text-mist/50",
+  safe: "border-teal-300/30 bg-teal-500/15 text-teal-200",
+  warn: "border-warn/40 bg-warn/10 text-warn-text",
+  danger: "border-alert/40 bg-alert/10 text-danger-text",
 };
 
 const BAR: Record<Zone, string> = {
-  unknown: "bg-cream/20",
-  safe: "bg-gradient-to-r from-olive-500 to-olive-300",
-  warn: "bg-gradient-to-r from-gold-dark via-gold to-gold-light",
+  unknown: "bg-mist/20",
+  safe: "bg-gradient-to-r from-teal-500 to-teal-300",
+  warn: "bg-gradient-to-r from-warn-dark via-warn to-warn-light",
   danger: "bg-gradient-to-r from-alert/70 to-alert",
 };
 
@@ -103,16 +103,16 @@ export default function ProximityMeter({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p
-            className={`font-display font-bold leading-none text-cream ${
+            className={`font-display font-bold leading-none text-mist ${
               compact ? "text-3xl" : "text-4xl"
             }`}
           >
             {known ? cm : "—"}
-            <span className="ml-1 text-base font-semibold text-cream/50">
+            <span className="ml-1 text-base font-semibold text-mist/50">
               cm
             </span>
           </p>
-          <p className="mt-1.5 text-sm text-cream/60">{captions[zone]}</p>
+          <p className="mt-1.5 text-sm text-mist/60">{captions[zone]}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -125,10 +125,10 @@ export default function ProximityMeter({
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
                 zone === "safe"
-                  ? "bg-olive-500/15 text-olive-200"
+                  ? "bg-teal-500/15 text-teal-200"
                   : zone === "warn"
-                    ? "bg-gold/10 text-gold-light"
-                    : "bg-alert/10 text-red-300"
+                    ? "bg-aqua/10 text-aqua-light"
+                    : "bg-alert/10 text-danger-text"
               }`}
             >
               <ActionIcon className="size-3" aria-hidden="true" />
@@ -139,7 +139,7 @@ export default function ProximityMeter({
       </div>
 
       <div
-        className={`relative w-full overflow-hidden rounded-full bg-cream/10 ${
+        className={`relative w-full overflow-hidden rounded-full bg-mist/10 ${
           compact ? "mt-3 h-2" : "mt-5 h-2.5"
         }`}
         role="meter"
@@ -159,7 +159,7 @@ export default function ProximityMeter({
           className="absolute inset-0 rounded-full opacity-50"
           style={{
             background:
-              "linear-gradient(to right, rgba(188,90,60,0.55) 0%, rgba(188,90,60,0.55) 13.33%, rgba(166,138,100,0.5) 13.33%, rgba(166,138,100,0.5) 33.33%, rgba(101,109,74,0.45) 33.33%, rgba(101,109,74,0.45) 100%)",
+              "linear-gradient(to right, rgba(239,107,87,0.55) 0%, rgba(239,107,87,0.55) 13.33%, rgba(244,185,66,0.5) 13.33%, rgba(244,185,66,0.5) 33.33%, rgba(20,145,155,0.45) 33.33%, rgba(20,145,155,0.45) 100%)",
           }}
         />
         {/* Panjang bar mengikuti jarak: 0 cm pendek, 150 cm penuh. */}
@@ -170,25 +170,25 @@ export default function ProximityMeter({
         {/* Garis ambang berhenti (default 20 cm). */}
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 w-px bg-cream/45"
+          className="absolute inset-y-0 w-px bg-mist/45"
           style={{ left: `${thresholdPct}%` }}
         />
         {known && (
           <span
             aria-hidden="true"
-            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-cream shadow-[0_0_0_3px_rgba(237,233,220,0.18)]"
+            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-navy bg-mist shadow-[0_0_0_3px_rgba(232,250,245,0.18)]"
             style={{ left: `${pct}%` }}
           />
         )}
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] text-cream/40">
-        <span className={known && cm <= threshold ? "text-red-300" : undefined}>
+      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] text-mist/40">
+        <span className={known && cm <= threshold ? "text-danger-text" : undefined}>
           0 · stop
         </span>
         <span>{threshold} cm</span>
         <span>{WARN_CM} cm</span>
-        <span className={known && cm > WARN_CM ? "text-olive-200" : undefined}>
+        <span className={known && cm > WARN_CM ? "text-teal-200" : undefined}>
           150 · jalan
         </span>
       </div>

@@ -218,8 +218,8 @@ export default function AnalogStick({
         ref={padRef}
         role="application"
         aria-label="Tuas analog gerak robot"
-        className={`relative size-56 touch-none select-none rounded-full border border-cream/10 bg-gradient-to-b from-olive-800 to-ink shadow-[inset_0_2px_28px_rgba(0,0,0,0.65)] transition-shadow md:size-44 lg:size-56 ${
-          dragging ? "ring-4 ring-gold/25" : ""
+        className={`relative size-56 touch-none select-none rounded-full border border-mist/10 bg-gradient-to-b from-teal-800 to-navy shadow-[inset_0_2px_28px_var(--shadow-inset)] transition-shadow md:size-44 lg:size-56 ${
+          dragging ? "ring-4 ring-aqua/25" : ""
         } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
         onPointerDown={(e) => {
           if (disabled || e.button !== 0) return;
@@ -234,11 +234,11 @@ export default function AnalogStick({
         onPointerUp={release}
         onPointerCancel={release}
       >
-        <span className="pointer-events-none absolute left-1/2 top-6 bottom-6 w-px -translate-x-1/2 bg-cream/10" />
-        <span className="pointer-events-none absolute left-6 right-6 top-1/2 h-px -translate-y-1/2 bg-cream/10" />
-        <span className="pointer-events-none absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream/25" />
+        <span className="pointer-events-none absolute left-1/2 top-6 bottom-6 w-px -translate-x-1/2 bg-mist/10" />
+        <span className="pointer-events-none absolute left-6 right-6 top-1/2 h-px -translate-y-1/2 bg-mist/10" />
+        <span className="pointer-events-none absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mist/25" />
         <span
-          className="pointer-events-none absolute left-1/2 top-1/2 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-gold-light to-gold text-ink shadow-[0_10px_30px_-6px_rgba(166,138,100,0.65)] transition-transform duration-75"
+          className="pointer-events-none absolute left-1/2 top-1/2 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-aqua-light to-aqua text-navy shadow-[0_10px_30px_-6px_rgb(var(--aqua)/0.5)] transition-transform duration-75"
           style={{
             transform: `translate(calc(-50% + ${position.x * travel}px), calc(-50% + ${position.y * travel}px))`,
           }}
@@ -248,27 +248,27 @@ export default function AnalogStick({
       </div>
 
       <div className="text-center">
-        <p className="flex items-center justify-center gap-2 text-sm font-semibold text-cream">
+        <p className="flex items-center justify-center gap-2 text-sm font-semibold text-mist">
           {moving && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-gold-light">
+            <span className="inline-flex items-center gap-1 rounded-full border border-aqua/30 bg-aqua/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-aqua-light">
               Terkunci
             </span>
           )}
           {direction}
-          <span className="font-mono text-gold">· {speedPct}%</span>
+          <span className="font-mono text-aqua">· {speedPct}%</span>
         </p>
-        <p className="mt-1.5 max-w-56 text-xs leading-relaxed text-cream/60">
+        <p className="mt-1.5 max-w-56 text-xs leading-relaxed text-mist/60">
           {disabled
             ? "Mode otomatis aktif. Pindah ke manual untuk memakai tuas."
             : "Tuas mengunci di posisi terakhir: motor terus berjalan sampai Anda menekan Berhenti. Semakin jauh dari tengah, semakin cepat."}
         </p>
         {!turnEnabled && (
-          <p className="mt-1 max-w-56 text-xs text-cream/50">
+          <p className="mt-1 max-w-56 text-xs text-mist/50">
             Belok nonaktif.
           </p>
         )}
         {disabled && (
-          <p className="mt-1 max-w-56 text-xs font-semibold text-gold-light">
+          <p className="mt-1 max-w-56 text-xs font-semibold text-aqua-light">
             Mode otomatis aktif tuas dinonaktifkan.
           </p>
         )}
@@ -278,7 +278,7 @@ export default function AnalogStick({
         type="button"
         onClick={stop}
         disabled={disabled || !moving}
-        className="flex items-center gap-2 rounded-full bg-alert px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-alert/90 disabled:cursor-not-allowed disabled:bg-cream/5 disabled:text-cream/50"
+        className="flex items-center gap-2 rounded-full bg-alert px-5 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-alert/90 disabled:cursor-not-allowed disabled:bg-mist/5 disabled:text-mist/50"
       >
         <Square className="size-4" aria-hidden="true" />
         Berhenti

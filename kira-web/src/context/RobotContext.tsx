@@ -31,7 +31,7 @@ interface RobotContextValue {
 const RobotContext = createContext<RobotContextValue | null>(null);
 
 export function RobotProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<ConnectionStatus>("connected");
+  const [status, setStatus] = useState<ConnectionStatus>("disconnected");
   const [error, setError] = useState<string | null>(null);
   const [telemetry, setTelemetry] = useState<RobotTelemetry | null>(null);
   const statusRef = useRef<ConnectionStatus>("disconnected");

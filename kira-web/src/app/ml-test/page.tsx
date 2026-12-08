@@ -1,5 +1,7 @@
 "use client";
 
+import { diseaseStyle } from "@/lib/disease";
+import DiseaseLegend from "@/components/DiseaseLegend";
 import { useEffect, useRef, useState } from "react";
 import type { PredictResult } from "@/lib/vision";
 
@@ -35,12 +37,18 @@ export default function MLTestPage() {
         const boxWidth = x2 - x1;
         const boxHeight = y2 - y1;
 
-        ctx.strokeStyle = "#A68A64";
+        const tone = diseaseStyle(r.class).hex;
+
+        // Garis gelap di bawah supaya kotak tetap terbaca di atas daun hijau.
+        ctx.strokeStyle = "rgba(8,18,31,0.75)";
+        ctx.lineWidth = 7;
+        ctx.strokeRect(x1, y1, boxWidth, boxHeight);
+        ctx.strokeStyle = tone;
         ctx.lineWidth = 4;
         ctx.strokeRect(x1, y1, boxWidth, boxHeight);
 
         const len = 18;
-        ctx.strokeStyle = "#C2C5AA";
+        ctx.strokeStyle = tone;
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(x1, y1 + len); ctx.lineTo(x1, y1); ctx.lineTo(x1 + len, y1); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(x2 - len, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + len); ctx.stroke();
@@ -51,9 +59,9 @@ export default function MLTestPage() {
         ctx.font = "bold 16px sans-serif";
         const textWidth = ctx.measureText(label).width;
         const labelTop = Math.max(0, y1 - 26);
-        ctx.fillStyle = "rgba(18, 22, 15, 0.78)";
+        ctx.fillStyle = "rgba(15,30,49, 0.78)";
         ctx.fillRect(x1, labelTop, textWidth + 12, 26);
-        ctx.fillStyle = "#B6AD90";
+        ctx.fillStyle = tone;
         ctx.fillText(label, x1 + 6, labelTop + 18);
       }
     };
@@ -131,57 +139,57 @@ export default function MLTestPage() {
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-10">
         <section className="grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-olive-300/20 bg-olive-800/40 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-olive-200">
-              <span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-800/40 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-200">
+              <span className="size-1.5 rounded-full bg-aqua" aria-hidden="true" />
               AI Vision
             </span>
-            <h1 className="mt-6 text-balance font-display text-4xl font-bold leading-[1.04] text-cream sm:text-5xl">
-              Deteksi & <span className="text-gold">hitung</span> daun.
+            <h1 className="mt-6 text-balance font-display text-4xl font-bold leading-[1.04] text-mist sm:text-5xl">
+              Deteksi & <span className="text-aqua">hitung</span> daun.
             </h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-cream/60">
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-mist/60">
               Upload foto daun cabai atau tempel URL gambar. Roboflow hanya mendeteksi
               kotak daun, lalu model ML cabai menentukan penyakit dan rekomendasinya.
             </p>
 
-            <div className="mt-8 rounded-3xl border border-cream/10 bg-olive-900/50 p-6 shadow-panel">
+            <div className="mt-8 rounded-3xl border border-mist/10 bg-teal-900/50 p-6 shadow-panel">
               <form onSubmit={onSubmit} className="space-y-4">
                 <label className="block">
-                  <span className="text-xs uppercase tracking-[0.12em] text-cream/55">Pilih gambar daun</span>
+                  <span className="text-xs uppercase tracking-[0.12em] text-mist/55">Pilih gambar daun</span>
                   <input
                     type="file"
                     name="file"
                     accept="image/*"
-                    className="mt-2 block w-full text-sm text-cream/80 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-gold file:text-ink hover:file:bg-gold-light"
+                    className="mt-2 block w-full text-sm text-mist/80 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-aqua file:text-navy hover:file:bg-aqua-light"
                   />
                 </label>
 
-                <div className="flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-cream/40">
-                  <span className="h-px flex-1 bg-cream/10" />
+                <div className="flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-mist/40">
+                  <span className="h-px flex-1 bg-mist/10" />
                   atau
-                  <span className="h-px flex-1 bg-cream/10" />
+                  <span className="h-px flex-1 bg-mist/10" />
                 </div>
 
                 <label className="block">
-                  <span className="text-xs uppercase tracking-[0.12em] text-cream/55">URL gambar</span>
+                  <span className="text-xs uppercase tracking-[0.12em] text-mist/55">URL gambar</span>
                   <input
                     type="url"
                     name="imageUrl"
                     placeholder="https://contoh.com/daun.jpg"
-                    className="mt-2 w-full rounded-xl border border-cream/10 bg-ink/40 px-4 py-2.5 text-sm text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-mist/10 bg-navy/40 px-4 py-2.5 text-sm text-mist placeholder:text-mist/30 focus:border-aqua focus:outline-none"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-ink transition-colors hover:bg-gold-light disabled:opacity-50"
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-aqua px-6 py-3 text-sm font-bold text-navy transition-colors hover:bg-aqua-light disabled:opacity-50"
                 >
                   {loading ? "Menganalisis..." : "Analisis Gambar"}
                 </button>
               </form>
 
               {error && (
-                <div className="mt-5 rounded-xl border border-alert/40 bg-alert/10 px-4 py-3 text-sm text-cream/80">
+                <div className="mt-5 rounded-xl border border-alert/40 bg-alert/10 px-4 py-3 text-sm text-mist/80">
                   {error}
                 </div>
               )}
@@ -189,28 +197,34 @@ export default function MLTestPage() {
               {result && (
                 <div className="mt-6 space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-display text-lg font-bold text-cream">Hasil Deteksi</h2>
-                    <span className="rounded-full bg-gold/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-gold">
+                    <h2 className="font-display text-lg font-bold text-mist">Hasil Deteksi</h2>
+                    <span className="rounded-full bg-aqua/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-aqua">
                       {result.count} daun
                     </span>
                   </div>
 
+                  {result.results.length > 0 && <DiseaseLegend />}
+
                   {result.results.length === 0 ? (
-                    <p className="rounded-xl bg-olive-800/60 px-3 py-3 text-sm text-cream/60">
+                    <p className="rounded-xl bg-teal-800/60 px-3 py-3 text-sm text-mist/60">
                       Tidak ada objek yang terdeteksi. Coba foto yang lebih jelas atau dekatkan
                       daun ke kamera.
                     </p>
                   ) : (
                     <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
                       {result.results.map((r, i) => (
-                        <li key={i} className="rounded-xl bg-olive-800/60 px-3 py-2">
+                        <li key={i} className="rounded-xl bg-teal-800/60 px-3 py-2">
                           <div className="flex justify-between gap-3">
-                            <span className="text-cream">
+                            <span className="inline-flex items-center gap-2 text-mist">
+                              <span
+                                aria-hidden="true"
+                                className={`size-2.5 rounded-full ${diseaseStyle(r.class).dot}`}
+                              />
                               {i + 1}. {r.class}
                             </span>
-                            <span className="font-mono text-gold">{(r.confidence * 100).toFixed(1)}%</span>
+                            <span className="font-mono text-aqua">{(r.confidence * 100).toFixed(1)}%</span>
                           </div>
-                          <p className="text-xs text-cream/60 mt-1">{r.recommendation}</p>
+                          <p className="text-xs text-mist/60 mt-1">{r.recommendation}</p>
                         </li>
                       ))}
                     </ul>
@@ -220,12 +234,12 @@ export default function MLTestPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-cream/10 bg-olive-900/50 p-6 shadow-panel flex min-h-[320px] items-center justify-center">
+          <div className="rounded-3xl border border-mist/10 bg-teal-900/50 p-6 shadow-panel flex min-h-[320px] items-center justify-center">
             {preview ? (
               <canvas ref={canvasRef} className="max-w-full rounded-2xl" />
             ) : (
-              <div className="flex flex-col items-center gap-3 text-center text-sm text-cream/40">
-                <span className="flex size-12 items-center justify-center rounded-2xl border border-cream/10 bg-cream/[0.03] text-xl">
+              <div className="flex flex-col items-center gap-3 text-center text-sm text-mist/40">
+                <span className="flex size-12 items-center justify-center rounded-2xl border border-mist/10 bg-mist/[0.03] text-xl">
                   🌿
                 </span>
                 <p>Pratinjau hasil deteksi akan muncul di sini.</p>

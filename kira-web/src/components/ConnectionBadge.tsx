@@ -9,23 +9,23 @@ const STYLES: Record<
 > = {
   disconnected: {
     label: "Robot terputus",
-    dot: "bg-cream/40",
-    wrap: "border-cream/10 bg-cream/[0.04] text-cream/60",
+    dot: "bg-mist/40",
+    wrap: "border-mist/10 bg-mist/[0.04] text-mist/60",
   },
   connecting: {
     label: "Menghubungkan...",
-    dot: "animate-pulse bg-gold",
-    wrap: "border-gold/30 bg-gold/10 text-gold-light",
+    dot: "animate-pulse bg-aqua",
+    wrap: "border-aqua/30 bg-aqua/10 text-aqua-light",
   },
   connected: {
     label: "Robot terhubung",
-    dot: "bg-olive-300 shadow-[0_0_10px_rgba(164,172,134,0.75)]",
-    wrap: "border-olive-300/30 bg-olive-500/15 text-olive-200",
+    dot: "bg-teal-300 shadow-[0_0_10px_rgba(128,237,153,0.75)]",
+    wrap: "border-teal-300/30 bg-teal-500/15 text-teal-200",
   },
   error: {
     label: "Gagal terhubung",
     dot: "bg-alert",
-    wrap: "border-alert/30 bg-alert/10 text-red-300",
+    wrap: "border-alert/30 bg-alert/10 text-danger-text",
   },
 };
 

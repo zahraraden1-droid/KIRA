@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Camera, Gamepad2, Home, Leaf, Lock } from "lucide-react";
 import { useRobot } from "@/context/RobotContext";
 import ConnectionBadge from "./ConnectionBadge";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -18,20 +19,20 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-cream/5 bg-ink/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-mist/5 bg-navy/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
         <Link href="/" className="group flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-gold text-ink shadow-glow transition-transform group-hover:-rotate-6">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-aqua text-navy shadow-glow transition-transform group-hover:-rotate-6">
             <Leaf className="size-5" aria-hidden="true" />
           </span>
-          <span className="font-display text-xl font-bold tracking-[0.08em] text-cream">
+          <span className="font-display text-xl font-bold tracking-[0.08em] text-mist">
             KIRA
           </span>
         </Link>
 
         <nav
           aria-label="Navigasi utama"
-          className="order-3 flex w-full gap-1 rounded-full border border-cream/5 bg-cream/[0.03] p-1 sm:order-2 sm:w-auto"
+          className="order-3 flex w-full gap-1 rounded-full border border-mist/5 bg-mist/[0.03] p-1 sm:order-2 sm:w-auto"
         >
           {links.map(({ href, label, icon: Icon, locked: isLocked }) => {
             const active = pathname === href;
@@ -42,8 +43,8 @@ export default function Navbar() {
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:flex-none ${
                   active
-                    ? "bg-gold text-ink"
-                    : "text-cream/60 hover:bg-cream/5 hover:text-cream"
+                    ? "bg-aqua text-navy"
+                    : "text-mist/60 hover:bg-mist/5 hover:text-mist"
                 }`}
               >
                 <Icon className="size-4" aria-hidden="true" />
@@ -59,7 +60,8 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="order-2 sm:order-3">
+        <div className="order-2 flex items-center gap-2 sm:order-3">
+          <ThemeToggle />
           <ConnectionBadge />
         </div>
       </div>

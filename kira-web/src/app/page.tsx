@@ -48,27 +48,27 @@ export default function HomePage() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-gold/10 blur-[130px]"
+        className="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-aqua/10 blur-[130px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-48 size-[420px] rounded-full bg-olive-500/20 blur-[130px]"
+        className="pointer-events-none absolute -left-40 top-48 size-[420px] rounded-full bg-teal-500/20 blur-[130px]"
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-10 lg:pt-16">
         <section className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-olive-300/20 bg-olive-800/40 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-olive-200">
-              <span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-800/40 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-200">
+              <span className="size-1.5 rounded-full bg-aqua" aria-hidden="true" />
               Sekolah Adiwiyata
             </span>
 
-            <h1 className="mt-6 text-balance font-display text-4xl font-bold leading-[1.04] text-cream sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 text-balance font-display text-4xl font-bold leading-[1.04] text-mist sm:text-5xl lg:text-6xl">
               Tanaman sekolah,{" "}
-              <span className="text-gold">dipantau</span> dari satu layar.
+              <span className="text-aqua">dipantau</span> dari satu layar.
             </h1>
 
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-cream/60">
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-mist/60">
               Lihat foto terakhir dari robot KIRA, cek kelembapan tanah dan
               jarak ultrasonik depan &amp; belakang, lalu kendalikan robotnya
               langsung dari browser.
@@ -79,7 +79,7 @@ export default function HomePage() {
                 <>
                   <Link
                     href="/controller"
-                    className="group inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-ink transition-colors hover:bg-gold-light"
+                    className="group inline-flex items-center gap-2 rounded-full bg-aqua px-6 py-3 text-sm font-bold text-navy transition-colors hover:bg-aqua-light"
                   >
                     <Gamepad2 className="size-4" aria-hidden="true" />
                     Buka controller
@@ -91,7 +91,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={disconnect}
-                    className="inline-flex items-center gap-2 rounded-full border border-cream/15 px-5 py-3 text-sm font-semibold text-cream/80 transition-colors hover:border-cream/30 hover:text-cream"
+                    className="inline-flex items-center gap-2 rounded-full border border-mist/15 px-5 py-3 text-sm font-semibold text-mist/80 transition-colors hover:border-mist/30 hover:text-mist"
                   >
                     <Unplug className="size-4" aria-hidden="true" />
                     Putuskan koneksi
@@ -103,7 +103,7 @@ export default function HomePage() {
                     type="button"
                     onClick={() => setModalOpen(true)}
                     disabled={connecting}
-                    className="group inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-ink transition-colors hover:bg-gold-light disabled:opacity-50"
+                    className="group inline-flex items-center gap-2 rounded-full bg-aqua px-6 py-3 text-sm font-bold text-navy transition-colors hover:bg-aqua-light disabled:opacity-50"
                   >
                     <Plug className="size-4" aria-hidden="true" />
                     {connecting ? "Menghubungkan..." : "Hubungkan robot"}
@@ -112,38 +112,38 @@ export default function HomePage() {
                       aria-hidden="true"
                     />
                   </button>
-                  <span className="text-sm text-cream/60">
+                  <span className="text-sm text-mist/60">
                     Controller terbuka setelah robot terhubung.
                   </span>
                 </>
               )}
             </div>
 
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-cream/10 pt-6">
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-mist/10 pt-6">
               <div>
-                <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-cream/55">
-                  <Sprout className="size-3.5 text-olive-300" aria-hidden="true" />
+                <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-mist/55">
+                  <Sprout className="size-3.5 text-teal-300" aria-hidden="true" />
                   Sensor
                 </dt>
-                <dd className="mt-1.5 font-display text-base font-semibold text-cream">
+                <dd className="mt-1.5 font-display text-base font-semibold text-mist">
                   Tanah & servo
                 </dd>
               </div>
               <div>
-                <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-cream/55">
-                  <Camera className="size-3.5 text-olive-300" aria-hidden="true" />
+                <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-mist/55">
+                  <Camera className="size-3.5 text-teal-300" aria-hidden="true" />
                   Kamera
                 </dt>
-                <dd className="mt-1.5 font-display text-base font-semibold text-cream">
+                <dd className="mt-1.5 font-display text-base font-semibold text-mist">
                   Vision AI
                 </dd>
               </div>
               <div>
-                <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-cream/55">
-                  <Cpu className="size-3.5 text-olive-300" aria-hidden="true" />
+                <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-mist/55">
+                  <Cpu className="size-3.5 text-teal-300" aria-hidden="true" />
                   Motor
                 </dt>
-                <dd className="mt-1.5 font-display text-base font-semibold text-cream">
+                <dd className="mt-1.5 font-display text-base font-semibold text-mist">
                   L298N · 2 motor
                 </dd>
               </div>
@@ -156,26 +156,26 @@ export default function HomePage() {
         <section className="mt-16 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <SensorCard />
 
-          <div className="rounded-3xl border border-cream/10 bg-olive-900/50 p-6 shadow-panel">
-            <h2 className="font-display text-lg font-bold text-cream">
+          <div className="rounded-3xl border border-mist/10 bg-teal-900/50 p-6 shadow-panel">
+            <h2 className="font-display text-lg font-bold text-mist">
               Cara kerja
             </h2>
-            <p className="mt-1 text-sm text-cream/50">
+            <p className="mt-1 text-sm text-mist/50">
               Tiga langkah dari robot menyala sampai siap dikendalikan.
             </p>
 
             <ol className="mt-5 space-y-4">
               {STEPS.map(({ icon: Icon, title, body }, i) => (
                 <li key={title} className="flex gap-3">
-                  <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-olive-800 text-gold">
+                  <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-800 text-aqua">
                     <Icon className="size-4" aria-hidden="true" />
-                    <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-ink font-mono text-[10px] font-bold text-gold ring-1 ring-gold/40">
+                    <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-navy font-mono text-[10px] font-bold text-aqua ring-1 ring-aqua/40">
                       {i + 1}
                     </span>
                   </span>
                   <div>
-                    <p className="text-sm font-semibold text-cream">{title}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-cream/50">
+                    <p className="text-sm font-semibold text-mist">{title}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-mist/50">
                       {body}
                     </p>
                   </div>

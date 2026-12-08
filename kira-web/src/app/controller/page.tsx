@@ -285,21 +285,21 @@ export default function ControllerPage() {
       <div className="relative mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 py-20 text-center">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/10 blur-[100px]"
+          className="pointer-events-none absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-aqua/10 blur-[100px]"
         />
-        <span className="relative flex size-16 items-center justify-center rounded-2xl border border-gold/20 bg-olive-900 text-gold shadow-glow">
+        <span className="relative flex size-16 items-center justify-center rounded-2xl border border-aqua/20 bg-teal-900 text-aqua shadow-glow">
           <Lock className="size-7" aria-hidden="true" />
         </span>
-        <h1 className="relative mt-6 font-display text-2xl font-bold text-cream">
+        <h1 className="relative mt-6 font-display text-2xl font-bold text-mist">
           Hubungkan robot dulu
         </h1>
-        <p className="relative mt-2 text-cream/55">
+        <p className="relative mt-2 text-mist/55">
           Controller hanya aktif saat robot terhubung. Kembali ke beranda lalu
           tekan Hubungkan robot.
         </p>
         <Link
           href="/"
-          className="relative mt-6 rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-gold-light"
+          className="relative mt-6 rounded-full bg-aqua px-6 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-aqua-light"
         >
           Ke beranda
         </Link>
@@ -311,39 +311,39 @@ export default function ControllerPage() {
     <div className="relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-0 size-[420px] rounded-full bg-olive-500/20 blur-[130px]"
+        className="pointer-events-none absolute -left-40 top-0 size-[420px] rounded-full bg-teal-500/20 blur-[130px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-40 size-[380px] rounded-full bg-gold/10 blur-[130px]"
+        className="pointer-events-none absolute -right-32 top-40 size-[380px] rounded-full bg-aqua/10 blur-[130px]"
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-8 sm:pt-10">
         <header>
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aqua">
               Kontrol langsung
             </p>
-            <span className="inline-flex items-center gap-2 rounded-full border border-olive-300/30 bg-olive-500/15 px-2.5 py-1 text-[11px] font-semibold text-olive-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/30 bg-teal-500/15 px-2.5 py-1 text-[11px] font-semibold text-teal-200">
               <Activity className="size-3.5" aria-hidden="true" />
               Siap dikendalikan
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-cream/10 bg-cream/[0.04] px-2.5 py-1 text-[11px] font-semibold text-cream/55">
-              <Smartphone className="size-3.5 text-gold" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-mist/10 bg-mist/[0.04] px-2.5 py-1 text-[11px] font-semibold text-mist/55">
+              <Smartphone className="size-3.5 text-aqua" aria-hidden="true" />
               Kokpit landscape
             </span>
           </div>
-          <h1 className="mt-2 font-display text-3xl font-bold text-cream sm:text-4xl">
+          <h1 className="mt-2 font-display text-3xl font-bold text-mist sm:text-4xl">
             Controller robot
           </h1>
-          <p className="mt-2 max-w-2xl text-cream/55">
+          <p className="mt-2 max-w-2xl text-mist/55">
             Geser tuas ke arah maju atau mundur. Tuas mengunci di posisi
             terakhir, jadi motor terus berjalan sampai tombol Berhenti ditekan.
             Di laptop bisa pakai panah/WASD, Escape untuk berhenti.
           </p>
         </header>
 
-        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-gold/20 bg-gold/[0.07] px-4 py-3 text-xs leading-relaxed text-gold-light sm:hidden">
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-aqua/20 bg-aqua/[0.07] px-4 py-3 text-xs leading-relaxed text-aqua-light sm:hidden">
           <Smartphone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>
             Putar HP ke mode <strong>landscape</strong> agar tuas motor dan
@@ -351,14 +351,14 @@ export default function ControllerPage() {
           </p>
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-[2rem] border border-olive-300/15 bg-gradient-to-br from-olive-900/85 via-ink/75 to-ink/95 shadow-[0_30px_90px_-50px_rgba(0,0,0,0.95)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream/[0.07] px-5 py-4">
+        <section className="mt-6 overflow-hidden rounded-[2rem] border border-teal-300/15 bg-gradient-to-br from-teal-900/85 via-navy/75 to-navy/95 shadow-[0_30px_90px_-50px_var(--shadow-drop)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mist/[0.07] px-5 py-4">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                <Bot className="size-5 text-gold" aria-hidden="true" />
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
+                <Bot className="size-5 text-aqua" aria-hidden="true" />
                 Kokpit kendali
               </h2>
-              <p className="mt-0.5 text-sm text-cream/50">
+              <p className="mt-0.5 text-sm text-mist/50">
                 Motor di kiri, servo tanah di kanan, visual robot di tengah.
               </p>
             </div>
@@ -366,8 +366,8 @@ export default function ControllerPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                   autoActive
-                    ? "border-gold/40 bg-gold/10 text-gold-light"
-                    : "border-olive-300/30 bg-olive-500/15 text-olive-200"
+                    ? "border-aqua/40 bg-aqua/10 text-aqua-light"
+                    : "border-teal-300/30 bg-teal-500/15 text-teal-200"
                 }`}
               >
                 {autoActive ? (
@@ -380,8 +380,8 @@ export default function ControllerPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                   robotOn
-                    ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                    : "border-alert/30 bg-alert/10 text-red-300"
+                    ? "border-teal-300/30 bg-teal-500/15 text-teal-200"
+                    : "border-alert/30 bg-alert/10 text-danger-text"
                 }`}
               >
                 <Power className="size-3.5" aria-hidden="true" />
@@ -392,12 +392,12 @@ export default function ControllerPage() {
 
           <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.2fr)_minmax(0,0.92fr)]">
             {/* Tuas motor */}
-            <div className="order-1 flex flex-col rounded-2xl border border-cream/[0.07] bg-ink/35 p-4">
+            <div className="order-1 flex flex-col rounded-2xl border border-mist/[0.07] bg-navy/35 p-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-base font-bold text-cream">
+                <h3 className="font-display text-base font-bold text-mist">
                   Gerak motor
                 </h3>
-                <span className="hidden rounded-full border border-cream/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
+                <span className="hidden rounded-full border border-mist/10 bg-navy/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-mist/45 lg:inline-block">
                   L298N · 2 motor
                 </span>
               </div>
@@ -407,7 +407,7 @@ export default function ControllerPage() {
             </div>
 
             {/* Visual robot */}
-            <div className="order-3 rounded-2xl border border-cream/[0.07] bg-ink/35 p-4 sm:col-span-2 md:order-2 md:col-span-1">
+            <div className="order-3 rounded-2xl border border-mist/[0.07] bg-navy/35 p-4 sm:col-span-2 md:order-2 md:col-span-1">
               <RobotSchematic
                 left={motorLeft}
                 right={motorRight}
@@ -425,12 +425,12 @@ export default function ControllerPage() {
             </div>
 
             {/* Servo kamera + probe tanah */}
-            <div className="order-2 flex flex-col rounded-2xl border border-cream/[0.07] bg-ink/35 p-4">
+            <div className="order-2 flex flex-col rounded-2xl border border-mist/[0.07] bg-navy/35 p-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-base font-bold text-cream">
+                <h3 className="font-display text-base font-bold text-mist">
                   Servo &amp; probe
                 </h3>
-                <span className="hidden rounded-full border border-cream/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
+                <span className="hidden rounded-full border border-mist/10 bg-navy/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-mist/45 lg:inline-block">
                   PCA9685
                 </span>
               </div>
@@ -444,16 +444,16 @@ export default function ControllerPage() {
                 />
               </div>
 
-              <div className="mt-4 space-y-4 border-t border-cream/[0.07] pt-4">
+              <div className="mt-4 space-y-4 border-t border-mist/[0.07] pt-4">
                 <div>
                   <div className="flex items-baseline justify-between gap-2 text-xs">
-                    <span className="whitespace-nowrap font-medium text-cream/70">
+                    <span className="whitespace-nowrap font-medium text-mist/70">
                       Kamera naik/turun
-                      <span className="ml-1 font-mono text-[10px] text-cream/35">
+                      <span className="ml-1 font-mono text-[10px] text-mist/35">
                         CH0
                       </span>
                     </span>
-                    <span className="font-mono font-semibold text-gold">
+                    <span className="font-mono font-semibold text-aqua">
                       {angles[0]}°
                     </span>
                   </div>
@@ -478,19 +478,19 @@ export default function ControllerPage() {
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("up")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
-                      <ArrowUp className="size-3.5 text-gold" aria-hidden="true" />
+                      <ArrowUp className="size-3.5 text-aqua" aria-hidden="true" />
                       Naik
                     </button>
                     <button
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("down")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
                       <ArrowDown
-                        className="size-3.5 text-gold"
+                        className="size-3.5 text-aqua"
                         aria-hidden="true"
                       />
                       Turun
@@ -500,13 +500,13 @@ export default function ControllerPage() {
 
                 <div>
                   <div className="flex items-baseline justify-between gap-2 text-xs">
-                    <span className="whitespace-nowrap font-medium text-cream/70">
+                    <span className="whitespace-nowrap font-medium text-mist/70">
                       Kamera kiri/kanan
-                      <span className="ml-1 font-mono text-[10px] text-cream/35">
+                      <span className="ml-1 font-mono text-[10px] text-mist/35">
                         CH1
                       </span>
                     </span>
-                    <span className="font-mono font-semibold text-gold">
+                    <span className="font-mono font-semibold text-aqua">
                       {angles[1]}°
                     </span>
                   </div>
@@ -531,10 +531,10 @@ export default function ControllerPage() {
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("left")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
                       <ArrowLeft
-                        className="size-3.5 text-gold"
+                        className="size-3.5 text-aqua"
                         aria-hidden="true"
                       />
                       Kiri
@@ -543,10 +543,10 @@ export default function ControllerPage() {
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("right")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
                       <ArrowRight
-                        className="size-3.5 text-gold"
+                        className="size-3.5 text-aqua"
                         aria-hidden="true"
                       />
                       Kanan
@@ -560,14 +560,14 @@ export default function ControllerPage() {
 
         {/* Mode, mapping, dan daya */}
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                  <Bot className="size-5 text-gold" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
+                  <Bot className="size-5 text-aqua" aria-hidden="true" />
                   Mode robot
                 </h3>
-                <p className="mt-1 text-sm text-cream/60">
+                <p className="mt-1 text-sm text-mist/60">
                   Otomatis mengikuti mapping dan ultrasonik. Manual memberi
                   kendali penuh dari tuas.
                 </p>
@@ -575,8 +575,8 @@ export default function ControllerPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                   autoActive
-                    ? "border-gold/40 bg-gold/10 text-gold-light"
-                    : "border-olive-300/30 bg-olive-500/15 text-olive-200"
+                    ? "border-aqua/40 bg-aqua/10 text-aqua-light"
+                    : "border-teal-300/30 bg-teal-500/15 text-teal-200"
                 }`}
               >
                 {autoActive ? (
@@ -594,8 +594,8 @@ export default function ControllerPage() {
                 onClick={() => changeMode("manual")}
                 className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors ${
                   !autoActive
-                    ? "border-olive-300/40 bg-olive-500/20 text-olive-100"
-                    : "border-cream/10 bg-ink/40 text-cream/60 hover:border-cream/25 hover:text-cream"
+                    ? "border-teal-300/40 bg-teal-500/20 text-teal-100"
+                    : "border-mist/10 bg-navy/40 text-mist/60 hover:border-mist/25 hover:text-mist"
                 }`}
               >
                 <Hand className="size-4" aria-hidden="true" />
@@ -606,8 +606,8 @@ export default function ControllerPage() {
                 onClick={() => changeMode("auto")}
                 className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors ${
                   autoActive
-                    ? "border-gold/50 bg-gold/15 text-gold-light"
-                    : "border-cream/10 bg-ink/40 text-cream/60 hover:border-cream/25 hover:text-cream"
+                    ? "border-aqua/50 bg-aqua/15 text-aqua-light"
+                    : "border-mist/10 bg-navy/40 text-mist/60 hover:border-mist/25 hover:text-mist"
                 }`}
               >
                 <Bot className="size-4" aria-hidden="true" />
@@ -615,7 +615,7 @@ export default function ControllerPage() {
               </button>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-cream/50">
+            <p className="mt-3 text-xs leading-relaxed text-mist/50">
               {autoActive
                 ? `Robot berjalan sendiri${telemetry?.autoState ? ` · fase ${telemetry.autoState}` : ""}. Ultrasonik depan mencegah tabrakan; ultrasonik belakang menghentikan mundur dan menurunkan probe saat pot terdeteksi.`
                 : "Mode manual aktif. Tuas website mengendalikan motor; fitur otomatis dilepas sampai Anda memilih Otomatis lagi."}
@@ -624,7 +624,7 @@ export default function ControllerPage() {
               <button
                 type="button"
                 onClick={() => changeMode("manual")}
-                className="mt-4 flex items-center gap-2 rounded-full bg-alert px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-alert/90"
+                className="mt-4 flex items-center gap-2 rounded-full bg-alert px-4 py-2 text-sm font-bold text-navy transition-colors hover:bg-alert/90"
               >
                 <Square className="size-4" aria-hidden="true" />
                 Hentikan otomatis
@@ -632,34 +632,34 @@ export default function ControllerPage() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                  <MapIcon className="size-5 text-gold" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
+                  <MapIcon className="size-5 text-aqua" aria-hidden="true" />
                   File mapping
                 </h3>
-                <p className="mt-1 text-sm text-cream/60">
+                <p className="mt-1 text-sm text-mist/60">
                   Satu file JSON aktif untuk jalur otomatis.
                 </p>
               </div>
-              <span className="rounded-full border border-cream/10 bg-ink/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-cream/50">
+              <span className="rounded-full border border-mist/10 bg-navy/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-mist/50">
                 ≤32 KB
               </span>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-cream/10 bg-ink/40 p-3">
+            <div className="mt-4 rounded-2xl border border-mist/10 bg-navy/40 p-3">
               {mapping ? (
                 <div className="flex items-start gap-3">
                   <FileJson
-                    className="mt-0.5 size-5 shrink-0 text-gold"
+                    className="mt-0.5 size-5 shrink-0 text-aqua"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 text-sm">
-                    <p className="truncate font-semibold text-cream">
+                    <p className="truncate font-semibold text-mist">
                       {mapping.meta.filename}
                     </p>
-                    <p className="mt-0.5 text-xs text-cream/55">
+                    <p className="mt-0.5 text-xs text-mist/55">
                       {mapping.meta.name ? `${mapping.meta.name} · ` : ""}
                       {mapping.meta.steps} langkah ·{" "}
                       {mapping.meta.loop ? "loop" : "sekali jalan"}
@@ -667,7 +667,7 @@ export default function ControllerPage() {
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-cream/55">
+                <p className="text-sm text-mist/55">
                   Belum ada mapping. Mode otomatis tetap aman memakai patroli
                   ultrasonik.
                 </p>
@@ -686,7 +686,7 @@ export default function ControllerPage() {
                 type="button"
                 disabled={mappingBusy}
                 onClick={() => mappingInput.current?.click()}
-                className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-bold text-navy transition-colors hover:bg-aqua-light disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Upload className="size-4" aria-hidden="true" />
                 {mappingBusy
@@ -700,7 +700,7 @@ export default function ControllerPage() {
                   type="button"
                   disabled={mappingBusy}
                   onClick={() => void onDeleteMapping()}
-                  className="flex items-center gap-2 rounded-full border border-alert/40 px-4 py-2 text-sm font-semibold text-red-200 transition-colors hover:bg-alert/10 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-full border border-alert/40 px-4 py-2 text-sm font-semibold text-danger-text transition-colors hover:bg-alert/10 disabled:opacity-50"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                   Hapus
@@ -709,39 +709,39 @@ export default function ControllerPage() {
               <a
                 href="/mapping-contoh.json"
                 download
-                className="flex items-center gap-2 rounded-full border border-cream/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-cream/30 hover:text-cream"
+                className="flex items-center gap-2 rounded-full border border-mist/15 px-4 py-2 text-sm font-semibold text-mist/70 transition-colors hover:border-mist/30 hover:text-mist"
               >
                 <FileJson className="size-4" aria-hidden="true" />
                 Contoh
               </a>
             </div>
             {mappingMsg && (
-              <p className="mt-3 text-xs leading-relaxed text-cream/60">
+              <p className="mt-3 text-xs leading-relaxed text-mist/60">
                 {mappingMsg}
               </p>
             )}
           </section>
 
-          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                  <Power className="size-5 text-gold" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
+                  <Power className="size-5 text-aqua" aria-hidden="true" />
                   Daya robot
                 </h3>
-                <p className="mt-1 text-sm text-cream/60">
+                <p className="mt-1 text-sm text-mist/60">
                   Relay di ESP32-CAM menyalakan controller dan L298N.
                 </p>
               </div>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                   !camOnline
-                    ? "border-cream/10 bg-cream/[0.04] text-cream/50"
+                    ? "border-mist/10 bg-mist/[0.04] text-mist/50"
                     : powerWait !== null
-                      ? "border-gold/40 bg-gold/10 text-gold-light"
+                      ? "border-aqua/40 bg-aqua/10 text-aqua-light"
                       : robotOn
-                        ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                        : "border-cream/10 bg-cream/[0.04] text-cream/60"
+                        ? "border-teal-300/30 bg-teal-500/15 text-teal-200"
+                        : "border-mist/10 bg-mist/[0.04] text-mist/60"
                 }`}
               >
                 {!camOnline
@@ -764,7 +764,7 @@ export default function ControllerPage() {
                   dispatch({ type: "power", on: true });
                   setPowerWait(true);
                 }}
-                className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-bold text-navy transition-colors hover:bg-aqua-light disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Power className="size-4" aria-hidden="true" />
                 Nyalakan
@@ -777,20 +777,20 @@ export default function ControllerPage() {
                   dispatch({ type: "power", on: false });
                   setPowerWait(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-cream/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-cream/30 hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-2 rounded-full border border-mist/15 px-4 py-2 text-sm font-semibold text-mist/70 transition-colors hover:border-mist/30 hover:text-mist disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <PowerOff className="size-4" aria-hidden="true" />
                 Matikan
               </button>
             </div>
             {!camOnline && (
-              <p className="mt-3 text-xs text-cream/50">
+              <p className="mt-3 text-xs text-mist/50">
                 Relay terpasang di ESP32-CAM, jadi tombol aktif setelah CAM
                 online.
               </p>
             )}
             {camOnline && !robotOn && (
-              <p className="mt-3 text-xs text-cream/50">
+              <p className="mt-3 text-xs text-mist/50">
                 Saat robot mati, controller tidak merespons tuas dan data
                 sensor. Nyalakan dulu, tunggu beberapa detik.
               </p>
@@ -798,14 +798,14 @@ export default function ControllerPage() {
           </section>
         </div>
 
-        <section className="mt-6 rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
+        <section className="mt-6 rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                <Radar className="size-5 text-gold" aria-hidden="true" />
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
+                <Radar className="size-5 text-aqua" aria-hidden="true" />
                 Radar jarak depan &amp; belakang
               </h3>
-              <p className="mt-1 text-sm text-cream/60">
+              <p className="mt-1 text-sm text-mist/60">
                 Skala 0–150 cm. Makin dekat objek, robot makin cepat berhenti.
                 Depan mencegah tabrakan; belakang menghentikan mundur dan
                 menurunkan probe saat pot terdeteksi.
@@ -814,8 +814,8 @@ export default function ControllerPage() {
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                 telemetry
-                  ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                  : "border-cream/10 bg-cream/[0.04] text-cream/50"
+                  ? "border-teal-300/30 bg-teal-500/15 text-teal-200"
+                  : "border-mist/10 bg-mist/[0.04] text-mist/50"
               }`}
             >
               <Activity
@@ -827,8 +827,8 @@ export default function ControllerPage() {
           </div>
 
           <div className="mt-4 grid gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl border border-cream/[0.06] bg-ink/35 p-4">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
+            <div className="rounded-2xl border border-mist/[0.06] bg-navy/35 p-4">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-mist/45">
                 Sensor depan
               </p>
               <ProximityMeter
@@ -838,8 +838,8 @@ export default function ControllerPage() {
                 side="depan"
               />
             </div>
-            <div className="rounded-2xl border border-cream/[0.06] bg-ink/35 p-4">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
+            <div className="rounded-2xl border border-mist/[0.06] bg-navy/35 p-4">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-mist/45">
                 Sensor belakang
               </p>
               <ProximityMeter
@@ -852,21 +852,21 @@ export default function ControllerPage() {
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em]">
-            <div className="rounded-xl border border-alert/25 bg-alert/[0.07] px-2 py-2 text-red-300">
+            <div className="rounded-xl border border-alert/25 bg-alert/[0.07] px-2 py-2 text-danger-text">
               0–{OBSTACLE_CM} cm
-              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-cream/45">
+              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-mist/45">
                 Berhenti
               </span>
             </div>
-            <div className="rounded-xl border border-gold/25 bg-gold/[0.07] px-2 py-2 text-gold-light">
+            <div className="rounded-xl border border-aqua/25 bg-aqua/[0.07] px-2 py-2 text-aqua-light">
               {OBSTACLE_CM + 1}–50 cm
-              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-cream/45">
+              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-mist/45">
                 Pelan
               </span>
             </div>
-            <div className="rounded-xl border border-olive-300/25 bg-olive-500/[0.08] px-2 py-2 text-olive-200">
+            <div className="rounded-xl border border-teal-300/25 bg-teal-500/[0.08] px-2 py-2 text-teal-200">
               51–150 cm
-              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-cream/45">
+              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal text-mist/45">
                 Jalan
               </span>
             </div>
@@ -875,7 +875,7 @@ export default function ControllerPage() {
           {(telemetry?.obstacle || telemetry?.rearObstacle) && (
             <p
               role="alert"
-              className="mt-4 flex items-start gap-2 rounded-2xl border border-alert/30 bg-alert/10 px-3 py-2.5 text-sm font-semibold text-red-200"
+              className="mt-4 flex items-start gap-2 rounded-2xl border border-alert/30 bg-alert/10 px-3 py-2.5 text-sm font-semibold text-danger-text"
             >
               <ShieldAlert
                 className="mt-0.5 size-4 shrink-0"
@@ -889,30 +889,30 @@ export default function ControllerPage() {
         </section>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
-                <ScanEye className="size-5 text-gold" aria-hidden="true" />
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
+                <ScanEye className="size-5 text-aqua" aria-hidden="true" />
                 Vision AI (Roboflow)
               </h3>
               <span
                 className={`rounded-full border px-3 py-1 text-xs font-semibold ${
                   aiArmed
-                    ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                    : "border-cream/10 bg-cream/[0.04] text-cream/50"
+                    ? "border-teal-300/30 bg-teal-500/15 text-teal-200"
+                    : "border-mist/10 bg-mist/[0.04] text-mist/50"
                 }`}
               >
                 {aiArmed ? "Memantau" : "Nonaktif"}
               </span>
             </div>
-            <p className="mt-2 text-sm text-cream/60">
+            <p className="mt-2 text-sm text-mist/60">
               Roboflow hanya mendeteksi objek. Prediksi penyakit tetap dari
               model ML KIRA. Foto disimpan saat objek terdeteksi, atau lewat
               tombol Capture.
             </p>
             <label
               htmlFor="ai-target"
-              className="mt-4 block text-sm font-medium text-cream/75"
+              className="mt-4 block text-sm font-medium text-mist/75"
             >
               Objek target (deteksi)
             </label>
@@ -922,7 +922,7 @@ export default function ControllerPage() {
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               placeholder="* (semua objek) atau leaf"
-              className="mt-1.5 w-full rounded-xl border border-cream/10 bg-ink/60 px-3 py-2 text-sm text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/60"
+              className="mt-1.5 w-full rounded-xl border border-mist/10 bg-navy/60 px-3 py-2 text-sm text-mist outline-none transition-colors placeholder:text-mist/30 focus:border-aqua/60"
             />
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -931,7 +931,7 @@ export default function ControllerPage() {
                   dispatch({ type: "ai", armed: true, target });
                   setAiArmed(true);
                 }}
-                className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-gold-light"
+                className="flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-bold text-navy transition-colors hover:bg-aqua-light"
               >
                 <ScanEye className="size-4" aria-hidden="true" />
                 Mulai pantau
@@ -942,7 +942,7 @@ export default function ControllerPage() {
                   dispatch({ type: "ai", armed: false, target });
                   setAiArmed(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-cream/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-cream/30 hover:text-cream"
+                className="flex items-center gap-2 rounded-full border border-mist/15 px-4 py-2 text-sm font-semibold text-mist/70 transition-colors hover:border-mist/30 hover:text-mist"
               >
                 <Square className="size-4" aria-hidden="true" />
                 Hentikan
@@ -950,7 +950,7 @@ export default function ControllerPage() {
               <button
                 type="button"
                 onClick={() => dispatch({ type: "capture" })}
-                className="flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-sm font-semibold text-gold-light transition-colors hover:bg-gold/10"
+                className="flex items-center gap-2 rounded-full border border-aqua/40 px-4 py-2 text-sm font-semibold text-aqua-light transition-colors hover:bg-aqua/10"
               >
                 <Camera className="size-4" aria-hidden="true" />
                 Foto + AI sekarang
@@ -958,29 +958,29 @@ export default function ControllerPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
-            <h3 className="font-display text-lg font-bold text-cream">
+          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
+            <h3 className="font-display text-lg font-bold text-mist">
               Perintah terakhir
             </h3>
             {log.length === 0 ? (
-              <p className="mt-2 text-sm text-cream/60">
+              <p className="mt-2 text-sm text-mist/60">
                 Belum ada perintah. Gerakkan tuas atau tekan tombol di atas.
               </p>
             ) : (
-              <ol className="mt-3 divide-y divide-cream/[0.07] text-sm">
+              <ol className="mt-3 divide-y divide-mist/[0.07] text-sm">
                 {log.map((entry) => (
                   <li
                     key={entry.id}
                     className="flex items-center justify-between gap-4 py-2"
                   >
-                    <span className="flex items-center gap-2 text-cream/80">
+                    <span className="flex items-center gap-2 text-mist/80">
                       <span
-                        className="size-1.5 shrink-0 rounded-full bg-gold"
+                        className="size-1.5 shrink-0 rounded-full bg-aqua"
                         aria-hidden="true"
                       />
                       {entry.text}
                     </span>
-                    <span className="font-mono text-xs text-cream/50">
+                    <span className="font-mono text-xs text-mist/50">
                       {entry.time}
                     </span>
                   </li>

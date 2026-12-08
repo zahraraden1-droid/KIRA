@@ -1,40 +1,64 @@
 import type { Config } from "tailwindcss";
 
+/** Warna dari CSS variable berformat "R G B" supaya modifier opacity (/10) tetap bekerja. */
+const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         /*
-         * Satu keluarga warna: hijau hutan dalam + tulang/parchment + satu aksen
-         * kuningan hangat. Sengaja dibatasi agar tampilan terasa tenang & mahal.
+         * Palet KIRA (twine.net): navy → teal → aqua → mint → hijau muda.
+         *   #213A57  #0B6477  #14919B  #0AD1C8  #45DFB1  #80ED99
+         * Semua warna dibaca dari CSS variable (lihat globals.css) agar satu
+         * set class Tailwind otomatis berganti antara mode gelap & terang.
+         * Nama token = PERAN, bukan nilai:
+         *   navy = latar halaman   mist = teks   teal = permukaan/status aman
+         *   aqua = aksen utama     warn/alert = peringatan/bahaya
+         *   soil = aksen tanah     disease = warna per kelas penyakit
          */
-        ink: {
-          DEFAULT: "#12160F",
-          800: "#171C12",
-          900: "#12160F",
-          950: "#0B0E08",
+        navy: {
+          DEFAULT: v("navy"),
+          800: v("navy-800"),
+          900: v("navy-900"),
+          950: v("navy-950"),
         },
-        olive: {
-          50: "#EEEDE0",
-          100: "#DEDDC9",
-          200: "#C4C6AA",
-          300: "#A4AC86",
-          400: "#8A936E",
-          500: "#6E7651",
-          600: "#565E40",
-          700: "#414833",
-          800: "#333D29",
-          900: "#262E1E",
-          950: "#1A2015",
+        teal: {
+          50: v("teal-50"),
+          100: v("teal-100"),
+          200: v("teal-200"),
+          300: v("teal-300"),
+          400: v("teal-400"),
+          500: v("teal-500"),
+          600: v("teal-600"),
+          700: v("teal-700"),
+          800: v("teal-800"),
+          900: v("teal-900"),
+          950: v("teal-950"),
         },
-        gold: {
-          DEFAULT: "#A68A64",
-          light: "#B6AD90",
-          dark: "#7F4F24",
+        aqua: {
+          DEFAULT: v("aqua"),
+          light: v("aqua-light"),
+          dark: v("aqua-dark"),
         },
-        cream: "#EDE9DC",
-        alert: "#BC5A3C",
+        mist: v("mist"),
+        warn: {
+          DEFAULT: v("warn"),
+          light: v("warn-light"),
+          dark: v("warn-dark"),
+          text: v("warn-text"),
+        },
+        alert: v("alert"),
+        danger: { text: v("danger-text") },
+        soil: v("soil"),
+        disease: {
+          healthy: v("d-healthy"),
+          curl: v("d-curl"),
+          spot: v("d-spot"),
+          whitefly: v("d-whitefly"),
+          yellowish: v("d-yellowish"),
+        },
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
@@ -42,12 +66,12 @@ const config: Config = {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 60px -12px rgba(166, 138, 100, 0.4)",
-        panel: "inset 0 1px 0 0 rgba(237, 233, 220, 0.05)",
+        glow: "0 0 60px -12px rgb(var(--aqua) / 0.4)",
+        panel: "inset 0 1px 0 0 rgb(var(--mist) / 0.05)",
       },
       backgroundImage: {
         "grid-fade":
-          "linear-gradient(to right, rgba(237, 233, 220, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(237, 233, 220, 0.05) 1px, transparent 1px)",
+          "linear-gradient(to right, rgb(var(--mist) / 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--mist) / 0.05) 1px, transparent 1px)",
       },
       backgroundSize: {
         grid: "44px 44px",

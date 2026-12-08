@@ -312,7 +312,7 @@ func (h *Hub) BroadcastMapping(raw []byte) {
 	if !ok {
 		return
 	}
-	h.sendToDevices(msg)
+	h.sendToControllers(msg)
 }
 
 // BroadcastMappingClear memberi tahu device bahwa mapping dihapus.
@@ -338,6 +338,31 @@ func (h *Hub) broadcast(v any) {
 	for _, c := range dashboards {
 		c.enqueueRaw(b)
 	}
+}
+
+// isCamKind membedakan ESP32-CAM dari controller (ESP32 Dev). Firmware lama
+// boleh tidak mengirim "kind"; anggap controller supaya mapping tetap terkirim.
+func isCamKind(kind string) bool {
+	return strings.EqualFold(strings.TrimSpace(kind), "esp32cam")
+}
+
+// sendToControllers mengirim data hanya ke device controller. Mapping tidak
+// pernah dibutuhkan CAM, dan frame mapping (hingga 32 KB) lebih besar dari
+// batas baca WebSocket default firmware CAM.
+func (h *Hub) sendToControllers(data []byte) int {
+	h.mu.RLock()
+	targets := make([]*Client, 0, len(h.devices))
+	for deviceID, c := range h.devices {
+		if isCamKind(h.deviceInfo[deviceID].Kind) {
+			continue
+		}
+		targets = append(targets, c)
+	}
+	h.mu.RUnlock()
+	for _, c := range targets {
+		c.enqueueRaw(data)
+	}
+	return len(targets)
 }
 
 func (h *Hub) sendToDevices(data []byte) int {
@@ -470,8 +495,11 @@ func (h *Hub) handleDevice(c *Client, data []byte, typ string) {
 			"deviceId":   sanitizeID(hello.DeviceID),
 			"serverTime": time.Now().UTC(),
 		})
-		if msg, ok := h.mappingMessage(); ok {
-			c.enqueueRaw(msg)
+		// CAM tidak memakai mapping dan frame-nya bisa besar; cukup controller.
+		if !isCamKind(hello.Kind) {
+			if msg, ok := h.mappingMessage(); ok {
+				c.enqueueRaw(msg)
+			}
 		}
 
 	case "mapping_get":
