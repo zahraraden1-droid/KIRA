@@ -166,9 +166,9 @@ export default function PlantMonitorCard() {
   return (
     <section
       aria-labelledby="monitor-title"
-      className="overflow-hidden rounded-3xl border border-white/10 bg-olive-900 shadow-panel"
+      className="overflow-hidden rounded-3xl border border-cream/10 bg-olive-900 shadow-panel"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
+      <div className="flex items-center justify-between gap-3 border-b border-cream/[0.07] px-5 py-4">
         <div>
           <h2
             id="monitor-title"
@@ -185,7 +185,7 @@ export default function PlantMonitorCard() {
           onClick={() => load()}
           disabled={state === "loading"}
           aria-label="Perbarui foto"
-          className="group flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-gold/40 hover:text-cream disabled:opacity-40"
+          className="group flex items-center gap-2 rounded-full border border-cream/10 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-gold/40 hover:text-cream disabled:opacity-40"
         >
           <RefreshCw
             className={`size-4 text-gold ${state === "loading" ? "animate-spin" : ""}`}
@@ -245,7 +245,7 @@ export default function PlantMonitorCard() {
                 return (
                   <div
                     key={i}
-                    className="absolute rounded-sm border-2 border-gold/90 shadow-[0_0_0_1px_rgba(14,14,16,0.6)]"
+                    className="absolute rounded-sm border-2 border-gold/90 shadow-[0_0_0_1px_rgba(11,14,8,0.65)]"
                     style={{
                       left: `${left}%`,
                       top: `${top}%`,
@@ -263,7 +263,7 @@ export default function PlantMonitorCard() {
           )}
 
           {analysisState === "analyzing" && (
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-ink/70 px-2.5 py-1 text-[11px] font-semibold text-cream/80 backdrop-blur">
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-cream/10 bg-ink/70 px-2.5 py-1 text-[11px] font-semibold text-cream/80 backdrop-blur">
               <Loader2 className="size-3 animate-spin text-gold" aria-hidden="true" />
               Menganalisis…
             </span>
@@ -295,7 +295,7 @@ export default function PlantMonitorCard() {
             </div>
             <time
               dateTime={snapshot.capturedAt}
-              className="rounded-full border border-white/10 bg-ink/60 px-3 py-1 font-mono text-[11px] text-cream/60 backdrop-blur"
+              className="rounded-full border border-cream/10 bg-ink/60 px-3 py-1 font-mono text-[11px] text-cream/60 backdrop-blur"
             >
               {formatTimestamp(snapshot.capturedAt)}
             </time>
@@ -303,7 +303,7 @@ export default function PlantMonitorCard() {
         </div>
       )}
 
-      <div className="border-t border-white/[0.07] px-5 py-4">
+      <div className="border-t border-cream/[0.07] px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-cream/55">
             <ScanSearch className="size-3.5 text-gold" aria-hidden="true" />
@@ -321,7 +321,7 @@ export default function PlantMonitorCard() {
               <button
                 type="button"
                 onClick={() => analyze(snapshot, true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-[11px] font-semibold text-cream/70 transition-colors hover:border-gold/40 hover:text-cream"
+                className="inline-flex items-center gap-1.5 rounded-full border border-cream/10 px-3 py-1 text-[11px] font-semibold text-cream/70 transition-colors hover:border-gold/40 hover:text-cream"
               >
                 <RefreshCw className="size-3" aria-hidden="true" />
                 Ulangi

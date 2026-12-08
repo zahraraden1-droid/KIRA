@@ -5,33 +5,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palet dari video referensi (bagian 2): Ink Black, Olive Green, Amber Gold.
+        /*
+         * Satu keluarga warna: hijau hutan dalam + tulang/parchment + satu aksen
+         * kuningan hangat. Sengaja dibatasi agar tampilan terasa tenang & mahal.
+         */
         ink: {
-          DEFAULT: "#0E0E10",
-          800: "#131408",
-          900: "#0E0E10",
-          950: "#08080A",
+          DEFAULT: "#12160F",
+          800: "#171C12",
+          900: "#12160F",
+          950: "#0B0E08",
         },
         olive: {
-          50: "#F4F7E3",
-          100: "#E6ECC6",
-          200: "#CDD79A",
-          300: "#B0BE66",
-          400: "#8B9A3B",
-          500: "#6B7722",
-          600: "#4F5915",
-          700: "#3B430D",
-          800: "#292F08",
-          900: "#1B1F05",
-          950: "#111405",
+          50: "#EEEDE0",
+          100: "#DEDDC9",
+          200: "#C4C6AA",
+          300: "#A4AC86",
+          400: "#8A936E",
+          500: "#6E7651",
+          600: "#565E40",
+          700: "#414833",
+          800: "#333D29",
+          900: "#262E1E",
+          950: "#1A2015",
         },
         gold: {
-          DEFAULT: "#CD8117",
-          light: "#E8A33B",
-          dark: "#A5660F",
+          DEFAULT: "#A68A64",
+          light: "#B6AD90",
+          dark: "#7F4F24",
         },
-        cream: "#F3EFDF",
-        alert: "#E5484D",
+        cream: "#EDE9DC",
+        alert: "#BC5A3C",
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
@@ -39,12 +42,12 @@ const config: Config = {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 60px -12px rgba(205, 129, 23, 0.45)",
-        panel: "inset 0 1px 0 0 rgba(255, 255, 255, 0.06)",
+        glow: "0 0 60px -12px rgba(166, 138, 100, 0.4)",
+        panel: "inset 0 1px 0 0 rgba(237, 233, 220, 0.05)",
       },
       backgroundImage: {
         "grid-fade":
-          "linear-gradient(to right, rgba(243, 239, 223, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(243, 239, 223, 0.06) 1px, transparent 1px)",
+          "linear-gradient(to right, rgba(237, 233, 220, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(237, 233, 220, 0.05) 1px, transparent 1px)",
       },
       backgroundSize: {
         grid: "44px 44px",

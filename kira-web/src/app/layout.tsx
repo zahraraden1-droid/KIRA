@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0E0E10",
+  themeColor: "#12160F",
 };
 
 export default function RootLayout({
@@ -35,7 +35,7 @@ export default function RootLayout({
         <RobotProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-white/5">
+          <footer className="border-t border-cream/5">
             <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-cream/55 lg:flex-row lg:items-center lg:justify-between">
               <p className="flex items-center gap-2">
                 <Leaf className="size-4 text-olive-400" aria-hidden="true" />

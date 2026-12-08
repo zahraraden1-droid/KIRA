@@ -145,7 +145,7 @@ export default function ProbeControl({
               nudge(MIN_ANGLE - lastAngle.current);
             }
           }}
-          className={`relative h-52 w-14 touch-none select-none rounded-full border border-white/10 bg-gradient-to-b from-olive-800 via-ink to-ink shadow-[inset_0_2px_22px_rgba(0,0,0,0.7)] outline-none transition-shadow focus-visible:ring-4 focus-visible:ring-gold/30 md:h-44 lg:h-52 ${
+          className={`relative h-52 w-14 touch-none select-none rounded-full border border-cream/10 bg-gradient-to-b from-olive-800 via-ink to-ink shadow-[inset_0_2px_22px_rgba(0,0,0,0.7)] outline-none transition-shadow focus-visible:ring-4 focus-visible:ring-gold/30 md:h-44 lg:h-52 ${
             disabled ? "cursor-not-allowed opacity-40" : "cursor-ns-resize"
           } ${dragging ? "ring-4 ring-gold/25" : ""}`}
         >
@@ -171,7 +171,7 @@ export default function ProbeControl({
           {/* Knob: bergerak vertikal, bukan horizontal. */}
           <span
             aria-hidden="true"
-            className="absolute left-1/2 flex size-9 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border-4 border-ink bg-gradient-to-br from-gold-light to-gold text-ink shadow-[0_8px_24px_-6px_rgba(205,129,23,0.85)] transition-[bottom] duration-150"
+            className="absolute left-1/2 flex size-9 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border-4 border-ink bg-gradient-to-br from-gold-light to-gold text-ink shadow-[0_8px_24px_-6px_rgba(166,138,100,0.8)] transition-[bottom] duration-150"
             style={{ bottom: `${pct}%` }}
           >
             <Sprout className="size-4" aria-hidden="true" />
@@ -189,7 +189,7 @@ export default function ProbeControl({
           type="button"
           disabled={disabled || value >= MAX_ANGLE}
           onClick={() => nudge(STEP)}
-          className="flex touch-none items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:cursor-not-allowed disabled:opacity-35"
+          className="flex touch-none items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:cursor-not-allowed disabled:opacity-35"
         >
           <ArrowUpToLine className="size-3.5 text-gold" aria-hidden="true" />
           Angkat

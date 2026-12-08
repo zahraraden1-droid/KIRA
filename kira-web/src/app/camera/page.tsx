@@ -39,10 +39,10 @@ const timeNow = () =>
 
 const chip = (on: boolean | undefined, good = true) =>
   on === undefined
-    ? "border-white/10 bg-white/5 text-cream/50"
+    ? "border-cream/10 bg-cream/5 text-cream/50"
     : on === good
       ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-      : "border-white/10 bg-white/5 text-cream/50";
+      : "border-cream/10 bg-cream/5 text-cream/50";
 
 function Chip({
   label,
@@ -232,7 +232,7 @@ export default function CameraDebugPage() {
   }
 
   const btn =
-    "inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-cream transition-colors hover:bg-white/10";
+    "inline-flex items-center gap-2 rounded-full border border-cream/10 bg-cream/5 px-4 py-2 text-sm font-semibold text-cream transition-colors hover:bg-cream/10";
   const btnGold =
     "inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-ink transition-opacity hover:opacity-90";
 
@@ -269,7 +269,7 @@ export default function CameraDebugPage() {
         {/* ---------- Viewer ---------- */}
         <section className="space-y-4">
           <div
-            className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-ink-950"
+            className="relative w-full overflow-hidden rounded-2xl border border-cream/10 bg-ink-950"
             style={{ aspectRatio: `${frameW} / ${frameH}` }}
           >
             {streamUrl && !streamError ? (
@@ -312,7 +312,7 @@ export default function CameraDebugPage() {
                 aria-label="Kotak deteksi"
               >
                 {result.preds.map((p, i) => {
-                  const color = p.t ? "#34d399" : "#fbbf24";
+                  const color = p.t ? "#C2C5AA" : "#A68A64";
                   const fs = Math.max(11, (result.h || frameH) / 24);
                   return (
                     <g key={i} opacity={stale ? 0.45 : 1}>
@@ -383,7 +383,7 @@ export default function CameraDebugPage() {
               )}
               {previewOn ? "Preview nyala" : "Preview mati"}
             </button>
-            <label className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-cream">
+            <label className="inline-flex items-center gap-2 rounded-full border border-cream/10 bg-cream/5 px-3 py-2 text-sm text-cream">
               fps
               <select
                 value={fps}
@@ -454,7 +454,7 @@ export default function CameraDebugPage() {
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               placeholder={camStatus?.target || "target class, pisahkan koma"}
-              className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-cream placeholder:text-cream/30"
+              className="min-w-0 flex-1 rounded-full border border-cream/10 bg-cream/5 px-4 py-2 text-sm text-cream placeholder:text-cream/30"
             />
             <button type="submit" className={btn}>
               Terapkan target
@@ -464,7 +464,7 @@ export default function CameraDebugPage() {
 
         {/* ---------- Sidebar ---------- */}
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <div className="rounded-2xl border border-cream/10 bg-cream/[0.03] p-4">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-cream">
               <Camera className="size-4" aria-hidden="true" /> Hasil AI terakhir
             </h2>
@@ -511,7 +511,7 @@ export default function CameraDebugPage() {
                     {result.preds.map((p, i) => (
                       <li
                         key={i}
-                        className="flex items-center justify-between gap-2 rounded-md bg-white/5 px-2 py-1"
+                        className="flex items-center justify-between gap-2 rounded-md bg-cream/5 px-2 py-1"
                       >
                         <span className={p.t ? "text-emerald-300" : "text-cream/80"}>
                           {p.c}
@@ -531,7 +531,7 @@ export default function CameraDebugPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <div className="rounded-2xl border border-cream/10 bg-cream/[0.03] p-4">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-cream">
               <Activity className="size-4" aria-hidden="true" /> Kesehatan ESP32-CAM
             </h2>
@@ -566,7 +566,7 @@ export default function CameraDebugPage() {
       </div>
 
       {/* ---------- Log ---------- */}
-      <section className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <section className="mt-6 rounded-2xl border border-cream/10 bg-cream/[0.03] p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-cream">Log kejadian</h2>
           <button type="button" className="text-xs text-cream/50 hover:text-cream" onClick={() => setLog([])}>

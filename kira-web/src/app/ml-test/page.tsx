@@ -35,12 +35,12 @@ export default function MLTestPage() {
         const boxWidth = x2 - x1;
         const boxHeight = y2 - y1;
 
-        ctx.strokeStyle = "#d4a373";
+        ctx.strokeStyle = "#A68A64";
         ctx.lineWidth = 4;
         ctx.strokeRect(x1, y1, boxWidth, boxHeight);
 
         const len = 18;
-        ctx.strokeStyle = "#f5ebe0";
+        ctx.strokeStyle = "#C2C5AA";
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(x1, y1 + len); ctx.lineTo(x1, y1); ctx.lineTo(x1 + len, y1); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(x2 - len, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + len); ctx.stroke();
@@ -51,9 +51,9 @@ export default function MLTestPage() {
         ctx.font = "bold 16px sans-serif";
         const textWidth = ctx.measureText(label).width;
         const labelTop = Math.max(0, y1 - 26);
-        ctx.fillStyle = "rgba(14, 14, 16, 0.72)";
+        ctx.fillStyle = "rgba(18, 22, 15, 0.78)";
         ctx.fillRect(x1, labelTop, textWidth + 12, 26);
-        ctx.fillStyle = "#d4a373";
+        ctx.fillStyle = "#B6AD90";
         ctx.fillText(label, x1 + 6, labelTop + 18);
       }
     };
@@ -143,7 +143,7 @@ export default function MLTestPage() {
               kotak daun, lalu model ML cabai menentukan penyakit dan rekomendasinya.
             </p>
 
-            <div className="mt-8 rounded-3xl border border-white/10 bg-olive-900/50 p-6 shadow-panel">
+            <div className="mt-8 rounded-3xl border border-cream/10 bg-olive-900/50 p-6 shadow-panel">
               <form onSubmit={onSubmit} className="space-y-4">
                 <label className="block">
                   <span className="text-xs uppercase tracking-[0.12em] text-cream/55">Pilih gambar daun</span>
@@ -156,9 +156,9 @@ export default function MLTestPage() {
                 </label>
 
                 <div className="flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-cream/40">
-                  <span className="h-px flex-1 bg-white/10" />
+                  <span className="h-px flex-1 bg-cream/10" />
                   atau
-                  <span className="h-px flex-1 bg-white/10" />
+                  <span className="h-px flex-1 bg-cream/10" />
                 </div>
 
                 <label className="block">
@@ -167,7 +167,7 @@ export default function MLTestPage() {
                     type="url"
                     name="imageUrl"
                     placeholder="https://contoh.com/daun.jpg"
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-ink/40 px-4 py-2.5 text-sm text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-cream/10 bg-ink/40 px-4 py-2.5 text-sm text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none"
                   />
                 </label>
 
@@ -220,12 +220,12 @@ export default function MLTestPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-olive-900/50 p-6 shadow-panel flex min-h-[320px] items-center justify-center">
+          <div className="rounded-3xl border border-cream/10 bg-olive-900/50 p-6 shadow-panel flex min-h-[320px] items-center justify-center">
             {preview ? (
               <canvas ref={canvasRef} className="max-w-full rounded-2xl" />
             ) : (
               <div className="flex flex-col items-center gap-3 text-center text-sm text-cream/40">
-                <span className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-xl">
+                <span className="flex size-12 items-center justify-center rounded-2xl border border-cream/10 bg-cream/[0.03] text-xl">
                   🌿
                 </span>
                 <p>Pratinjau hasil deteksi akan muncul di sini.</p>

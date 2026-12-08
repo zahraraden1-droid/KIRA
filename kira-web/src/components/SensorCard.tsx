@@ -22,7 +22,7 @@ const REAR_STOP_CM = 20;
 function Bar({ value, tone }: { value: number; tone: string }) {
   const safe = Math.max(0, Math.min(100, value));
   return (
-    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-cream/10">
       <div
         className={`h-full rounded-full transition-[width] duration-500 ${tone}`}
         style={{ width: `${safe}%` }}
@@ -113,7 +113,7 @@ export default function SensorCard() {
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
             data
               ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-              : "border-white/10 bg-white/[0.04] text-cream/50"
+              : "border-cream/10 bg-cream/[0.04] text-cream/50"
           }`}
         >
           <Radio
@@ -125,7 +125,7 @@ export default function SensorCard() {
       </div>
 
       <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-white/5 bg-ink/40 p-4">
+        <div className="rounded-2xl border border-cream/5 bg-ink/40 p-4">
           <dt className="flex items-center gap-1.5 text-sm text-cream/50">
             <Sprout className="size-4 text-olive-300" aria-hidden="true" />
             Kelembapan tanah
@@ -142,7 +142,7 @@ export default function SensorCard() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/5 bg-ink/40 p-4">
+        <div className="rounded-2xl border border-cream/5 bg-ink/40 p-4">
           <dt className="flex items-center gap-1.5 text-sm text-cream/50">
             <Cog className="size-4 text-olive-300" aria-hidden="true" />
             Driver motor L298N
@@ -165,7 +165,7 @@ export default function SensorCard() {
         </div>
       </dl>
 
-      <div className="mt-4 rounded-2xl border border-white/5 bg-ink/40 p-4">
+      <div className="mt-4 rounded-2xl border border-cream/5 bg-ink/40 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-sm text-cream/50">
             <Radar className="size-4 text-olive-300" aria-hidden="true" />
@@ -177,7 +177,7 @@ export default function SensorCard() {
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+          <div className="rounded-2xl border border-cream/[0.06] bg-cream/[0.02] p-3.5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45">
                 Ultrasonik depan
@@ -196,7 +196,7 @@ export default function SensorCard() {
             />
           </div>
 
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+          <div className="rounded-2xl border border-cream/[0.06] bg-cream/[0.02] p-3.5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45">
                 Ultrasonik belakang
@@ -223,7 +223,7 @@ export default function SensorCard() {
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/[0.07] pt-4 text-center text-xs text-cream/55 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-cream/[0.07] pt-4 text-center text-xs text-cream/55 sm:grid-cols-3 lg:grid-cols-6">
         <div>
           <div className="font-mono text-sm font-semibold text-cream">
             {data ? `${data.ch0}°` : "—"}

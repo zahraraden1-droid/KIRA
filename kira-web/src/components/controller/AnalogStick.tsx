@@ -218,7 +218,7 @@ export default function AnalogStick({
         ref={padRef}
         role="application"
         aria-label="Tuas analog gerak robot"
-        className={`relative size-56 touch-none select-none rounded-full border border-white/10 bg-gradient-to-b from-olive-800 to-ink shadow-[inset_0_2px_28px_rgba(0,0,0,0.65)] transition-shadow md:size-44 lg:size-56 ${
+        className={`relative size-56 touch-none select-none rounded-full border border-cream/10 bg-gradient-to-b from-olive-800 to-ink shadow-[inset_0_2px_28px_rgba(0,0,0,0.65)] transition-shadow md:size-44 lg:size-56 ${
           dragging ? "ring-4 ring-gold/25" : ""
         } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
         onPointerDown={(e) => {
@@ -238,7 +238,7 @@ export default function AnalogStick({
         <span className="pointer-events-none absolute left-6 right-6 top-1/2 h-px -translate-y-1/2 bg-cream/10" />
         <span className="pointer-events-none absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream/25" />
         <span
-          className="pointer-events-none absolute left-1/2 top-1/2 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-gold-light to-gold text-ink shadow-[0_10px_30px_-6px_rgba(205,129,23,0.7)] transition-transform duration-75"
+          className="pointer-events-none absolute left-1/2 top-1/2 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-gold-light to-gold text-ink shadow-[0_10px_30px_-6px_rgba(166,138,100,0.65)] transition-transform duration-75"
           style={{
             transform: `translate(calc(-50% + ${position.x * travel}px), calc(-50% + ${position.y * travel}px))`,
           }}
@@ -278,7 +278,7 @@ export default function AnalogStick({
         type="button"
         onClick={stop}
         disabled={disabled || !moving}
-        className="flex items-center gap-2 rounded-full bg-alert px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-alert/90 disabled:cursor-not-allowed disabled:bg-white/5 disabled:text-cream/50"
+        className="flex items-center gap-2 rounded-full bg-alert px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-alert/90 disabled:cursor-not-allowed disabled:bg-cream/5 disabled:text-cream/50"
       >
         <Square className="size-4" aria-hidden="true" />
         Berhenti

@@ -10,14 +10,14 @@ const WARN_CM = 50;
 type Zone = "unknown" | "safe" | "warn" | "danger";
 
 const CHIP: Record<Zone, string> = {
-  unknown: "border-white/10 bg-white/[0.04] text-cream/50",
+  unknown: "border-cream/10 bg-cream/[0.04] text-cream/50",
   safe: "border-olive-300/30 bg-olive-500/15 text-olive-200",
   warn: "border-gold/40 bg-gold/10 text-gold-light",
   danger: "border-alert/40 bg-alert/10 text-red-300",
 };
 
 const BAR: Record<Zone, string> = {
-  unknown: "bg-white/20",
+  unknown: "bg-cream/20",
   safe: "bg-gradient-to-r from-olive-500 to-olive-300",
   warn: "bg-gradient-to-r from-gold-dark via-gold to-gold-light",
   danger: "bg-gradient-to-r from-alert/70 to-alert",
@@ -139,7 +139,7 @@ export default function ProximityMeter({
       </div>
 
       <div
-        className={`relative w-full overflow-hidden rounded-full bg-white/10 ${
+        className={`relative w-full overflow-hidden rounded-full bg-cream/10 ${
           compact ? "mt-3 h-2" : "mt-5 h-2.5"
         }`}
         role="meter"
@@ -159,7 +159,7 @@ export default function ProximityMeter({
           className="absolute inset-0 rounded-full opacity-50"
           style={{
             background:
-              "linear-gradient(to right, rgba(229,72,77,0.55) 0%, rgba(229,72,77,0.55) 13.33%, rgba(205,129,23,0.5) 13.33%, rgba(205,129,23,0.5) 33.33%, rgba(139,154,59,0.42) 33.33%, rgba(139,154,59,0.42) 100%)",
+              "linear-gradient(to right, rgba(188,90,60,0.55) 0%, rgba(188,90,60,0.55) 13.33%, rgba(166,138,100,0.5) 13.33%, rgba(166,138,100,0.5) 33.33%, rgba(101,109,74,0.45) 33.33%, rgba(101,109,74,0.45) 100%)",
           }}
         />
         {/* Panjang bar mengikuti jarak: 0 cm pendek, 150 cm penuh. */}
@@ -176,7 +176,7 @@ export default function ProximityMeter({
         {known && (
           <span
             aria-hidden="true"
-            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-cream shadow-[0_0_0_3px_rgba(243,239,223,0.18)]"
+            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-cream shadow-[0_0_0_3px_rgba(237,233,220,0.18)]"
             style={{ left: `${pct}%` }}
           />
         )}

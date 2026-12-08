@@ -18,7 +18,7 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/5 bg-ink/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-cream/5 bg-ink/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
         <Link href="/" className="group flex items-center gap-3">
           <span className="flex size-9 items-center justify-center rounded-xl bg-gold text-ink shadow-glow transition-transform group-hover:-rotate-6">
@@ -31,7 +31,7 @@ export default function Navbar() {
 
         <nav
           aria-label="Navigasi utama"
-          className="order-3 flex w-full gap-1 rounded-full border border-white/5 bg-white/[0.03] p-1 sm:order-2 sm:w-auto"
+          className="order-3 flex w-full gap-1 rounded-full border border-cream/5 bg-cream/[0.03] p-1 sm:order-2 sm:w-auto"
         >
           {links.map(({ href, label, icon: Icon, locked: isLocked }) => {
             const active = pathname === href;
@@ -43,7 +43,7 @@ export default function Navbar() {
                 className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:flex-none ${
                   active
                     ? "bg-gold text-ink"
-                    : "text-cream/60 hover:bg-white/5 hover:text-cream"
+                    : "text-cream/60 hover:bg-cream/5 hover:text-cream"
                 }`}
               >
                 <Icon className="size-4" aria-hidden="true" />

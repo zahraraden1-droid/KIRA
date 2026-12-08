@@ -10,7 +10,7 @@ const STYLES: Record<
   disconnected: {
     label: "Robot terputus",
     dot: "bg-cream/40",
-    wrap: "border-white/10 bg-white/[0.04] text-cream/60",
+    wrap: "border-cream/10 bg-cream/[0.04] text-cream/60",
   },
   connecting: {
     label: "Menghubungkan...",
@@ -19,7 +19,7 @@ const STYLES: Record<
   },
   connected: {
     label: "Robot terhubung",
-    dot: "bg-olive-300 shadow-[0_0_10px_rgba(176,190,102,0.8)]",
+    dot: "bg-olive-300 shadow-[0_0_10px_rgba(164,172,134,0.75)]",
     wrap: "border-olive-300/30 bg-olive-500/15 text-olive-200",
   },
   error: {

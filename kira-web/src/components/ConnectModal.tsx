@@ -53,7 +53,7 @@ export default function ConnectModal({ open, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="connect-title"
-        className="w-full max-w-sm rounded-3xl border border-white/10 bg-olive-900 p-6 shadow-2xl"
+        className="w-full max-w-sm rounded-3xl border border-cream/10 bg-olive-900 p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -71,7 +71,7 @@ export default function ConnectModal({ open, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="rounded-full p-1.5 text-cream/50 transition-colors hover:bg-white/5 hover:text-cream"
+            className="rounded-full p-1.5 text-cream/50 transition-colors hover:bg-cream/5 hover:text-cream"
           >
             <X className="size-5" />
           </button>
@@ -93,7 +93,7 @@ export default function ConnectModal({ open, onClose }: Props) {
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "connect-error" : undefined}
-            className="mt-1.5 w-full rounded-xl border border-white/10 bg-ink/60 px-3 py-2.5 text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/60"
+            className="mt-1.5 w-full rounded-xl border border-cream/10 bg-ink/60 px-3 py-2.5 text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/60"
           />
           {error && (
             <p id="connect-error" className="mt-2 text-sm text-alert">
@@ -105,7 +105,7 @@ export default function ConnectModal({ open, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full px-4 py-2 text-sm font-semibold text-cream/60 transition-colors hover:bg-white/5 hover:text-cream"
+              className="rounded-full px-4 py-2 text-sm font-semibold text-cream/60 transition-colors hover:bg-cream/5 hover:text-cream"
             >
               Batal
             </button>

@@ -91,7 +91,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={disconnect}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-cream/80 transition-colors hover:border-white/30 hover:text-cream"
+                    className="inline-flex items-center gap-2 rounded-full border border-cream/15 px-5 py-3 text-sm font-semibold text-cream/80 transition-colors hover:border-cream/30 hover:text-cream"
                   >
                     <Unplug className="size-4" aria-hidden="true" />
                     Putuskan koneksi
@@ -119,7 +119,7 @@ export default function HomePage() {
               )}
             </div>
 
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-cream/10 pt-6">
               <div>
                 <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-cream/55">
                   <Sprout className="size-3.5 text-olive-300" aria-hidden="true" />
@@ -156,7 +156,7 @@ export default function HomePage() {
         <section className="mt-16 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <SensorCard />
 
-          <div className="rounded-3xl border border-white/10 bg-olive-900/50 p-6 shadow-panel">
+          <div className="rounded-3xl border border-cream/10 bg-olive-900/50 p-6 shadow-panel">
             <h2 className="font-display text-lg font-bold text-cream">
               Cara kerja
             </h2>

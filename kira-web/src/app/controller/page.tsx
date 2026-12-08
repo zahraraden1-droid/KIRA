@@ -328,7 +328,7 @@ export default function ControllerPage() {
               <Activity className="size-3.5" aria-hidden="true" />
               Siap dikendalikan
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-cream/55">
+            <span className="inline-flex items-center gap-2 rounded-full border border-cream/10 bg-cream/[0.04] px-2.5 py-1 text-[11px] font-semibold text-cream/55">
               <Smartphone className="size-3.5 text-gold" aria-hidden="true" />
               Kokpit landscape
             </span>
@@ -352,7 +352,7 @@ export default function ControllerPage() {
         </div>
 
         <section className="mt-6 overflow-hidden rounded-[2rem] border border-olive-300/15 bg-gradient-to-br from-olive-900/85 via-ink/75 to-ink/95 shadow-[0_30px_90px_-50px_rgba(0,0,0,0.95)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream/[0.07] px-5 py-4">
             <div>
               <h2 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
                 <Bot className="size-5 text-gold" aria-hidden="true" />
@@ -392,12 +392,12 @@ export default function ControllerPage() {
 
           <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.2fr)_minmax(0,0.92fr)]">
             {/* Tuas motor */}
-            <div className="order-1 flex flex-col rounded-2xl border border-white/[0.07] bg-ink/35 p-4">
+            <div className="order-1 flex flex-col rounded-2xl border border-cream/[0.07] bg-ink/35 p-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-base font-bold text-cream">
                   Gerak motor
                 </h3>
-                <span className="hidden rounded-full border border-white/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
+                <span className="hidden rounded-full border border-cream/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
                   L298N · 2 motor
                 </span>
               </div>
@@ -407,7 +407,7 @@ export default function ControllerPage() {
             </div>
 
             {/* Visual robot */}
-            <div className="order-3 rounded-2xl border border-white/[0.07] bg-ink/35 p-4 sm:col-span-2 md:order-2 md:col-span-1">
+            <div className="order-3 rounded-2xl border border-cream/[0.07] bg-ink/35 p-4 sm:col-span-2 md:order-2 md:col-span-1">
               <RobotSchematic
                 left={motorLeft}
                 right={motorRight}
@@ -425,12 +425,12 @@ export default function ControllerPage() {
             </div>
 
             {/* Servo kamera + probe tanah */}
-            <div className="order-2 flex flex-col rounded-2xl border border-white/[0.07] bg-ink/35 p-4">
+            <div className="order-2 flex flex-col rounded-2xl border border-cream/[0.07] bg-ink/35 p-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-base font-bold text-cream">
                   Servo &amp; probe
                 </h3>
-                <span className="hidden rounded-full border border-white/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
+                <span className="hidden rounded-full border border-cream/10 bg-ink/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream/45 lg:inline-block">
                   PCA9685
                 </span>
               </div>
@@ -444,7 +444,7 @@ export default function ControllerPage() {
                 />
               </div>
 
-              <div className="mt-4 space-y-4 border-t border-white/[0.07] pt-4">
+              <div className="mt-4 space-y-4 border-t border-cream/[0.07] pt-4">
                 <div>
                   <div className="flex items-baseline justify-between gap-2 text-xs">
                     <span className="whitespace-nowrap font-medium text-cream/70">
@@ -478,7 +478,7 @@ export default function ControllerPage() {
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("up")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
                     >
                       <ArrowUp className="size-3.5 text-gold" aria-hidden="true" />
                       Naik
@@ -487,7 +487,7 @@ export default function ControllerPage() {
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("down")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
                     >
                       <ArrowDown
                         className="size-3.5 text-gold"
@@ -531,7 +531,7 @@ export default function ControllerPage() {
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("left")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
                     >
                       <ArrowLeft
                         className="size-3.5 text-gold"
@@ -543,7 +543,7 @@ export default function ControllerPage() {
                       type="button"
                       disabled={autoActive}
                       onClick={() => stepCamera("right")}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/10 bg-olive-800/80 px-2 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/40 hover:bg-olive-700 disabled:opacity-40"
                     >
                       <ArrowRight
                         className="size-3.5 text-gold"
@@ -560,7 +560,7 @@ export default function ControllerPage() {
 
         {/* Mode, mapping, dan daya */}
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
@@ -595,7 +595,7 @@ export default function ControllerPage() {
                 className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors ${
                   !autoActive
                     ? "border-olive-300/40 bg-olive-500/20 text-olive-100"
-                    : "border-white/10 bg-ink/40 text-cream/60 hover:border-white/25 hover:text-cream"
+                    : "border-cream/10 bg-ink/40 text-cream/60 hover:border-cream/25 hover:text-cream"
                 }`}
               >
                 <Hand className="size-4" aria-hidden="true" />
@@ -607,7 +607,7 @@ export default function ControllerPage() {
                 className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors ${
                   autoActive
                     ? "border-gold/50 bg-gold/15 text-gold-light"
-                    : "border-white/10 bg-ink/40 text-cream/60 hover:border-white/25 hover:text-cream"
+                    : "border-cream/10 bg-ink/40 text-cream/60 hover:border-cream/25 hover:text-cream"
                 }`}
               >
                 <Bot className="size-4" aria-hidden="true" />
@@ -632,7 +632,7 @@ export default function ControllerPage() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
@@ -643,12 +643,12 @@ export default function ControllerPage() {
                   Satu file JSON aktif untuk jalur otomatis.
                 </p>
               </div>
-              <span className="rounded-full border border-white/10 bg-ink/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-cream/50">
+              <span className="rounded-full border border-cream/10 bg-ink/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-cream/50">
                 ≤32 KB
               </span>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-white/10 bg-ink/40 p-3">
+            <div className="mt-4 rounded-2xl border border-cream/10 bg-ink/40 p-3">
               {mapping ? (
                 <div className="flex items-start gap-3">
                   <FileJson
@@ -709,7 +709,7 @@ export default function ControllerPage() {
               <a
                 href="/mapping-contoh.json"
                 download
-                className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-white/30 hover:text-cream"
+                className="flex items-center gap-2 rounded-full border border-cream/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-cream/30 hover:text-cream"
               >
                 <FileJson className="size-4" aria-hidden="true" />
                 Contoh
@@ -722,7 +722,7 @@ export default function ControllerPage() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
@@ -736,12 +736,12 @@ export default function ControllerPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                   !camOnline
-                    ? "border-white/10 bg-white/[0.04] text-cream/50"
+                    ? "border-cream/10 bg-cream/[0.04] text-cream/50"
                     : powerWait !== null
                       ? "border-gold/40 bg-gold/10 text-gold-light"
                       : robotOn
                         ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                        : "border-white/10 bg-white/[0.04] text-cream/60"
+                        : "border-cream/10 bg-cream/[0.04] text-cream/60"
                 }`}
               >
                 {!camOnline
@@ -777,7 +777,7 @@ export default function ControllerPage() {
                   dispatch({ type: "power", on: false });
                   setPowerWait(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-white/30 hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-2 rounded-full border border-cream/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-cream/30 hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <PowerOff className="size-4" aria-hidden="true" />
                 Matikan
@@ -798,7 +798,7 @@ export default function ControllerPage() {
           </section>
         </div>
 
-        <section className="mt-6 rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+        <section className="mt-6 rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
@@ -815,7 +815,7 @@ export default function ControllerPage() {
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                 telemetry
                   ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                  : "border-white/10 bg-white/[0.04] text-cream/50"
+                  : "border-cream/10 bg-cream/[0.04] text-cream/50"
               }`}
             >
               <Activity
@@ -827,7 +827,7 @@ export default function ControllerPage() {
           </div>
 
           <div className="mt-4 grid gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl border border-white/[0.06] bg-ink/35 p-4">
+            <div className="rounded-2xl border border-cream/[0.06] bg-ink/35 p-4">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
                 Sensor depan
               </p>
@@ -838,7 +838,7 @@ export default function ControllerPage() {
                 side="depan"
               />
             </div>
-            <div className="rounded-2xl border border-white/[0.06] bg-ink/35 p-4">
+            <div className="rounded-2xl border border-cream/[0.06] bg-ink/35 p-4">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream/45">
                 Sensor belakang
               </p>
@@ -889,7 +889,7 @@ export default function ControllerPage() {
         </section>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
                 <ScanEye className="size-5 text-gold" aria-hidden="true" />
@@ -899,7 +899,7 @@ export default function ControllerPage() {
                 className={`rounded-full border px-3 py-1 text-xs font-semibold ${
                   aiArmed
                     ? "border-olive-300/30 bg-olive-500/15 text-olive-200"
-                    : "border-white/10 bg-white/[0.04] text-cream/50"
+                    : "border-cream/10 bg-cream/[0.04] text-cream/50"
                 }`}
               >
                 {aiArmed ? "Memantau" : "Nonaktif"}
@@ -922,7 +922,7 @@ export default function ControllerPage() {
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               placeholder="* (semua objek) atau leaf"
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-ink/60 px-3 py-2 text-sm text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/60"
+              className="mt-1.5 w-full rounded-xl border border-cream/10 bg-ink/60 px-3 py-2 text-sm text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/60"
             />
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -942,7 +942,7 @@ export default function ControllerPage() {
                   dispatch({ type: "ai", armed: false, target });
                   setAiArmed(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-white/30 hover:text-cream"
+                className="flex items-center gap-2 rounded-full border border-cream/15 px-4 py-2 text-sm font-semibold text-cream/70 transition-colors hover:border-cream/30 hover:text-cream"
               >
                 <Square className="size-4" aria-hidden="true" />
                 Hentikan
@@ -958,7 +958,7 @@ export default function ControllerPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-white/10 bg-olive-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-cream/10 bg-olive-900/50 p-5 shadow-panel">
             <h3 className="font-display text-lg font-bold text-cream">
               Perintah terakhir
             </h3>
@@ -967,7 +967,7 @@ export default function ControllerPage() {
                 Belum ada perintah. Gerakkan tuas atau tekan tombol di atas.
               </p>
             ) : (
-              <ol className="mt-3 divide-y divide-white/[0.07] text-sm">
+              <ol className="mt-3 divide-y divide-cream/[0.07] text-sm">
                 {log.map((entry) => (
                   <li
                     key={entry.id}

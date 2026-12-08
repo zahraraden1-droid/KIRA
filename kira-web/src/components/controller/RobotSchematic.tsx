@@ -7,13 +7,13 @@ const STOP_CM = 20;
 const WARN_CM = 50;
 
 const COLORS = {
-  safe: "#B0BE66",
-  warn: "#E8A33B",
-  danger: "#E5484D",
-  unknown: "#6B7722",
-  cream: "#F3EFDF",
-  gold: "#CD8117",
-  ink: "#0E0E10",
+  safe: "#A4AC86",
+  warn: "#B6AD90",
+  danger: "#BC5A3C",
+  unknown: "#656D4A",
+  cream: "#EDE9DC",
+  gold: "#A68A64",
+  ink: "#12160F",
 };
 
 function toneOf(distance: number | undefined, valid: boolean | undefined) {
@@ -97,12 +97,12 @@ export default function RobotSchematic({
             Arah motor, ultrasonik, kamera, dan probe dalam satu pandangan.
           </p>
         </div>
-        <span className="rounded-full border border-white/10 bg-ink/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-cream/55">
+        <span className="rounded-full border border-cream/10 bg-ink/50 px-2.5 py-1 font-mono text-[10px] font-semibold text-cream/55">
           {mode === "auto" ? `AUTO${autoState ? ` · ${autoState}` : ""}` : "MANUAL"}
         </span>
       </div>
 
-      <div className="relative mt-3 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/[0.06] bg-[radial-gradient(circle_at_50%_35%,rgba(107,119,34,0.18),transparent_62%)]">
+      <div className="relative mt-3 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-cream/[0.06] bg-[radial-gradient(circle_at_50%_35%,rgba(166,138,100,0.14),transparent_62%)]">
         <svg
           viewBox="0 0 380 300"
           role="img"
@@ -115,14 +115,14 @@ export default function RobotSchematic({
         >
           <defs>
             <linearGradient id="kiraBody" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#3B430D" />
-              <stop offset="0.55" stopColor="#292F08" />
-              <stop offset="1" stopColor="#111405" />
+              <stop offset="0" stopColor="#7F4F24" />
+              <stop offset="0.55" stopColor="#582F0E" />
+              <stop offset="1" stopColor="#3A1F09" />
             </linearGradient>
             <linearGradient id="kiraTrack" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#111405" />
-              <stop offset="0.5" stopColor="#292F08" />
-              <stop offset="1" stopColor="#111405" />
+              <stop offset="0" stopColor="#262E1E" />
+              <stop offset="0.5" stopColor="#414833" />
+              <stop offset="1" stopColor="#262E1E" />
             </linearGradient>
             <radialGradient id="kiraGlow" cx="0.5" cy="0.5" r="0.5">
               <stop offset="0" stopColor={COLORS.gold} stopOpacity="0.5" />
@@ -131,22 +131,22 @@ export default function RobotSchematic({
           </defs>
 
           {/* Media tanam di bawah probe */}
-          <ellipse cx="300" cy="260" rx="48" ry="15" fill="#3B430D" opacity="0.7" />
+          <ellipse cx="300" cy="260" rx="48" ry="15" fill="#3A1F09" opacity="0.8" />
           <path
             d="M262 258 q12 -9 24 0 M286 262 q11 -9 22 0 M306 256 q10 -8 20 0"
             fill="none"
-            stroke="#6B7722"
+            stroke="#656D4A"
             strokeWidth="2"
             strokeLinecap="round"
-            opacity="0.8"
+            opacity="0.9"
           />
           <path
             d="M316 247 q8 -12 0 -20 M322 248 q13 -10 8 -24"
             fill="none"
-            stroke="#8B9A3B"
+            stroke="#A4AC86"
             strokeWidth="2"
             strokeLinecap="round"
-            opacity="0.55"
+            opacity="0.7"
           />
 
           {/* Gelombang ultrasonik depan */}
@@ -221,7 +221,7 @@ export default function RobotSchematic({
               height="124"
               rx="15"
               fill="url(#kiraTrack)"
-              stroke="#4F5915"
+              stroke="#A68A64"
               strokeWidth="1.5"
             />
             <rect
@@ -231,7 +231,7 @@ export default function RobotSchematic({
               height="124"
               rx="15"
               fill="url(#kiraTrack)"
-              stroke="#4F5915"
+              stroke="#A68A64"
               strokeWidth="1.5"
             />
             {[104, 120, 136, 152, 168, 184].map((y) => (
@@ -241,7 +241,7 @@ export default function RobotSchematic({
                   y1={y}
                   x2="132"
                   y2={y}
-                  stroke="#4F5915"
+                  stroke="#A68A64"
                   strokeWidth="2"
                   strokeLinecap="round"
                   opacity="0.8"
@@ -251,7 +251,7 @@ export default function RobotSchematic({
                   y1={y}
                   x2="266"
                   y2={y}
-                  stroke="#4F5915"
+                  stroke="#A68A64"
                   strokeWidth="2"
                   strokeLinecap="round"
                   opacity="0.8"
@@ -316,7 +316,7 @@ export default function RobotSchematic({
             height="144"
             rx="26"
             fill="url(#kiraBody)"
-            stroke="#4F5915"
+            stroke="#A68A64"
             strokeWidth="1.5"
           />
           <rect
@@ -325,8 +325,8 @@ export default function RobotSchematic({
             width="80"
             height="110"
             rx="18"
-            fill="#1B1F05"
-            stroke="#3B430D"
+            fill="#1F1509"
+            stroke="#582F0E"
             strokeWidth="1"
           />
 
@@ -341,8 +341,8 @@ export default function RobotSchematic({
               width="36"
               height="16"
               rx="5"
-              fill="#0E0E10"
-              stroke="#8B9A3B"
+              fill="#12160F"
+              stroke="#B6AD90"
               strokeWidth="1.5"
             />
             <circle cx="201" cy="92" r="4.5" fill={COLORS.gold} />
@@ -378,7 +378,7 @@ export default function RobotSchematic({
             y1="140"
             x2="214"
             y2="140"
-            stroke="#4F5915"
+            stroke="#A68A64"
             strokeWidth="1"
           />
           <circle cx="176" cy="154" r="3" fill={COLORS.gold} opacity="0.85" />
@@ -392,8 +392,8 @@ export default function RobotSchematic({
             width="56"
             height="14"
             rx="7"
-            fill={power ? "rgba(176,190,102,0.16)" : "rgba(229,72,77,0.12)"}
-            stroke={power ? "#6B7722" : "#E5484D"}
+            fill={power ? "rgba(164,172,134,0.16)" : "rgba(188,90,60,0.14)"}
+            stroke={power ? "#656D4A" : "#BC5A3C"}
             strokeWidth="1"
           />
           <circle
@@ -420,7 +420,7 @@ export default function RobotSchematic({
             y1="186"
             x2="292"
             y2="186"
-            stroke="#4F5915"
+            stroke="#A68A64"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -430,8 +430,8 @@ export default function RobotSchematic({
             width="12"
             height="16"
             rx="3"
-            fill="#292F08"
-            stroke="#6B7722"
+            fill="#3A1F09"
+            stroke="#656D4A"
             strokeWidth="1"
           />
           <line
@@ -539,7 +539,7 @@ export default function RobotSchematic({
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] sm:grid-cols-4">
-        <div className="rounded-xl border border-white/[0.06] bg-ink/40 px-2.5 py-2">
+        <div className="rounded-xl border border-cream/[0.06] bg-ink/40 px-2.5 py-2">
           <p className="flex items-center gap-1 text-cream/40">
             <Gauge className="size-3 text-olive-300" aria-hidden="true" />
             Motor kiri
@@ -548,7 +548,7 @@ export default function RobotSchematic({
             {motorLabel(left)} · {left}
           </p>
         </div>
-        <div className="rounded-xl border border-white/[0.06] bg-ink/40 px-2.5 py-2">
+        <div className="rounded-xl border border-cream/[0.06] bg-ink/40 px-2.5 py-2">
           <p className="flex items-center gap-1 text-cream/40">
             <Gauge className="size-3 text-olive-300" aria-hidden="true" />
             Motor kanan
@@ -557,7 +557,7 @@ export default function RobotSchematic({
             {motorLabel(right)} · {right}
           </p>
         </div>
-        <div className="rounded-xl border border-white/[0.06] bg-ink/40 px-2.5 py-2">
+        <div className="rounded-xl border border-cream/[0.06] bg-ink/40 px-2.5 py-2">
           <p className="flex items-center gap-1 text-cream/40">
             <Camera className="size-3 text-olive-300" aria-hidden="true" />
             Kamera
@@ -566,7 +566,7 @@ export default function RobotSchematic({
             Tilt {cameraTilt}° · Pan {cameraPan}°
           </p>
         </div>
-        <div className="rounded-xl border border-white/[0.06] bg-ink/40 px-2.5 py-2">
+        <div className="rounded-xl border border-cream/[0.06] bg-ink/40 px-2.5 py-2">
           <p className="flex items-center gap-1 text-cream/40">
             <Sprout className="size-3 text-gold" aria-hidden="true" />
             Probe CH2
