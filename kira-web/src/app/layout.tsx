@@ -24,16 +24,16 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0F1E31" },
-    { media: "(prefers-color-scheme: light)", color: "#F3F8F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0F0A" },
+    { media: "(prefers-color-scheme: light)", color: "#D7CAB7" },
   ],
 };
 
 /**
  * Dijalankan sebelum render pertama supaya tidak ada kedip tema.
- * Urutan: pilihan tersimpan -> pengaturan sistem -> gelap.
+ * Urutan: pilihan tersimpan -> gelap (default hijau-hitam).
  */
-const themeInit = `(function(){try{var t=localStorage.getItem("kira-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.removeAttribute("media");m.setAttribute("content",t==="light"?"#F3F8F5":"#0F1E31")})}catch(e){}})();`;
+const themeInit = `(function(){try{var t=localStorage.getItem("kira-theme");if(t!=="light"&&t!=="dark"){t="dark"}document.documentElement.setAttribute("data-theme",t);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.removeAttribute("media");m.setAttribute("content",t==="light"?"#D7CAB7":"#0A0F0A")})}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -52,10 +52,10 @@ export default function RootLayout({
         <RobotProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-mist/5">
+          <footer className="border-t border-earth/10 bg-gradient-to-b from-transparent to-burgundy/[0.06]">
             <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-mist/55 lg:flex-row lg:items-center lg:justify-between">
               <p className="flex items-center gap-2">
-                <Leaf className="size-4 text-teal-400" aria-hidden="true" />
+                <Leaf className="size-4 text-teal-300" aria-hidden="true" />
                 KIRA &middot; Robot pemantau tanaman Sekolah Adiwiyata
               </p>
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1">

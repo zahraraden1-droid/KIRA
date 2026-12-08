@@ -3,56 +3,81 @@
 @tailwind utilities;
 
 /*
- * TEMA KIRA — nilai "R G B" supaya bisa dipakai bersama modifier opacity.
- * Gelap = default (demo/presentasi). Terang = untuk dipakai di kebun (kontras
- * tinggi di bawah matahari). Dipilih lewat atribut data-theme pada <html>.
+ * TEMA KIRA — PALET "PASTEL EARTH"
+ *   #D7CAB7 Pastel Earth · #71774B Olive Green · #383C23 Green Kelp
+ *   #85383E Soiled Pink  · #3E0911 Dark Burgundy
+ *
+ * Nilai disimpan sebagai "R G B" supaya modifier opacity Tailwind (/10)
+ * tetap bekerja. Gelap = default (demo/presentasi). Terang = untuk kebun
+ * (kontras tinggi di bawah matahari). Dipilih lewat data-theme pada <html>.
  */
 :root {
   color-scheme: dark;
 
-  --navy: 15 30 49;
-  --navy-800: 21 40 63;
-  --navy-900: 15 30 49;
-  --navy-950: 8 18 31;
+  /* Lima warna sumber + tint/shade turunan untuk kontras. */
+  --earth: 215 202 183; /* #D7CAB7 */
+  --earth-light: 235 227 215;
+  --earth-dark: 173 158 132;
 
-  --teal-50: 234 251 247;
-  --teal-100: 210 248 236;
-  --teal-200: 180 245 200;
-  --teal-300: 128 237 153; /* #80ED99 */
-  --teal-400: 69 223 177; /* #45DFB1 */
-  --teal-500: 20 145 155; /* #14919B */
-  --teal-600: 15 126 139;
-  --teal-700: 11 100 119; /* #0B6477 */
-  --teal-800: 22 79 103;
-  --teal-900: 33 58 87; /* #213A57 */
-  --teal-950: 22 42 66;
+  --olive: 113 119 75; /* #71774B */
+  --olive-light: 143 149 105;
+  --olive-dark: 86 91 54;
 
-  --aqua: 10 209 200; /* #0AD1C8 */
-  --aqua-light: 69 223 177;
-  --aqua-dark: 20 145 155;
+  --kelp: 56 60 35; /* #383C23 */
+  --kelp-light: 74 79 46;
+  --kelp-dark: 40 43 25;
 
-  --mist: 232 250 245;
-  --safe: 128 237 153;
-  --soil: 192 138 91;
+  --rose: 133 56 62; /* #85383E */
+  --rose-light: 166 80 87;
+  --rose-dark: 105 38 44;
 
-  --warn: 244 185 66;
-  --warn-light: 255 210 122;
-  --warn-dark: 201 138 20;
-  --warn-text: 255 210 122;
-  --alert: 239 107 87;
-  --danger-text: 252 165 165;
+  --burgundy: 62 9 17; /* #3E0911 */
+  --burgundy-light: 94 17 28;
+  --burgundy-dark: 36 5 10;
 
-  --d-healthy: 128 237 153;
-  --d-curl: 244 185 66;
-  --d-spot: 239 107 87;
-  --d-whitefly: 167 139 250;
-  --d-yellowish: 250 204 21;
+  --navy: 8 14 9; /* hijau-hitam */
+  --navy-800: 14 22 14;
+  --navy-900: 8 14 9;
+  --navy-950: 4 8 4;
 
-  --glow-1: rgb(69 223 177 / 0.16);
-  --glow-2: rgb(10 209 200 / 0.09);
-  --glow-3: rgb(33 58 87 / 0.7);
-  --thumb: 232 250 245;
-  --track: rgb(232 250 245 / 0.12);
+  --teal-50: 242 237 227;
+  --teal-100: 231 223 210;
+  --teal-200: 198 205 158;
+  --teal-300: 215 202 183;
+  --teal-400: 183 187 138;
+  --teal-500: 113 119 75;
+  --teal-600: 90 96 59;
+  --teal-700: 31 44 27;
+  --teal-800: 21 32 19;
+  --teal-900: 13 21 12;
+  --teal-950: 8 14 8;
+
+  --aqua: 215 202 183; /* aksen utama: Pastel Earth */
+  --aqua-light: 235 227 215;
+  --aqua-dark: 173 158 132;
+
+  --mist: 231 223 210;
+  --safe: 167 176 124;
+  --soil: 133 56 62;
+
+  --warn: 199 176 112;
+  --warn-light: 226 208 156;
+  --warn-dark: 166 140 76;
+  --warn-text: 226 208 156;
+  --alert: 192 112 118;
+  --danger-text: 232 180 184;
+
+  --d-healthy: 167 176 124;
+  --d-curl: 199 176 112;
+  --d-spot: 232 140 146;
+  --d-whitefly: 215 202 183;
+  --d-yellowish: 226 208 156;
+
+  --glow-1: rgb(113 119 75 / 0.24);
+  --glow-2: rgb(56 60 35 / 0.55);
+  --glow-3: rgb(10 18 10 / 0.92);
+  --thumb: 235 227 215;
+  --track: rgb(215 202 183 / 0.16);
   --shadow-inset: rgb(0 0 0 / 0.65);
   --shadow-drop: rgb(0 0 0 / 0.95);
 }
@@ -60,52 +85,52 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --navy: 243 248 245; /* #F3F8F5 */
-  --navy-800: 255 255 255;
-  --navy-900: 243 248 245;
-  --navy-950: 226 238 233;
+  --navy: 215 202 183; /* Pastel Earth */
+  --navy-800: 241 235 224;
+  --navy-900: 232 224 211;
+  --navy-950: 221 211 194;
 
   /* Skala dibalik: angka kecil = teks gelap, angka besar = permukaan terang. */
-  --teal-50: 11 61 46;
-  --teal-100: 15 77 56;
-  --teal-200: 20 83 45;
-  --teal-300: 21 128 61;
-  --teal-400: 13 148 136;
-  --teal-500: 15 138 148;
-  --teal-600: 20 145 155;
-  --teal-700: 207 230 223;
-  --teal-800: 225 239 234;
-  --teal-900: 255 255 255;
-  --teal-950: 243 248 245;
+  --teal-50: 56 60 35;
+  --teal-100: 71 76 45;
+  --teal-200: 86 91 54;
+  --teal-300: 113 119 75;
+  --teal-400: 113 119 75;
+  --teal-500: 113 119 75;
+  --teal-600: 97 103 64;
+  --teal-700: 238 231 220;
+  --teal-800: 245 240 232;
+  --teal-900: 255 252 247;
+  --teal-950: 248 243 235;
 
-  --aqua: 11 100 119; /* #0B6477 */
-  --aqua-light: 15 126 139;
-  --aqua-dark: 8 74 89;
+  --aqua: 133 56 62; /* Soiled Pink */
+  --aqua-light: 105 38 44;
+  --aqua-dark: 62 9 17; /* Dark Burgundy */
 
-  --mist: 33 58 87; /* #213A57 */
-  --safe: 22 163 74;
-  --soil: 139 94 60; /* #8B5E3C */
+  --mist: 56 60 35; /* Green Kelp */
+  --safe: 86 100 48;
+  --soil: 133 56 62;
 
-  --warn: 217 119 6;
-  --warn-light: 245 158 11;
-  --warn-dark: 180 83 9;
-  --warn-text: 146 64 14;
-  --alert: 217 69 48;
-  --danger-text: 185 28 28;
+  --warn: 113 119 75;
+  --warn-light: 143 149 105;
+  --warn-dark: 80 85 50;
+  --warn-text: 71 76 45;
+  --alert: 133 56 62;
+  --danger-text: 105 38 44;
 
-  --d-healthy: 21 128 61;
-  --d-curl: 180 83 9;
-  --d-spot: 199 62 43;
-  --d-whitefly: 109 40 217;
-  --d-yellowish: 161 98 7;
+  --d-healthy: 78 92 45;
+  --d-curl: 113 119 75;
+  --d-spot: 133 56 62;
+  --d-whitefly: 62 9 17;
+  --d-yellowish: 128 108 48;
 
-  --glow-1: rgb(10 209 200 / 0.14);
-  --glow-2: rgb(128 237 153 / 0.2);
-  --glow-3: rgb(20 145 155 / 0.1);
-  --thumb: 255 255 255;
-  --track: rgb(33 58 87 / 0.14);
-  --shadow-inset: rgb(33 58 87 / 0.16);
-  --shadow-drop: rgb(33 58 87 / 0.22);
+  --glow-1: rgb(255 252 247 / 0.75);
+  --glow-2: rgb(113 119 75 / 0.18);
+  --glow-3: rgb(133 56 62 / 0.14);
+  --thumb: 255 252 247;
+  --track: rgb(56 60 35 / 0.18);
+  --shadow-inset: rgb(56 60 35 / 0.18);
+  --shadow-drop: rgb(56 60 35 / 0.24);
 }
 
 html {
@@ -117,12 +142,18 @@ body {
   background-image:
     radial-gradient(1100px 620px at 8% -8%, var(--glow-1), transparent 62%),
     radial-gradient(900px 520px at 100% 0%, var(--glow-2), transparent 58%),
-    radial-gradient(760px 460px at 50% 110%, var(--glow-3), transparent 65%);
+    radial-gradient(760px 460px at 50% 110%, var(--glow-3), transparent 65%),
+    radial-gradient(rgb(var(--mist) / 0.055) 1px, transparent 1.5px);
+  background-size:
+    auto,
+    auto,
+    auto,
+    26px 26px;
   background-attachment: fixed;
 }
 
 ::selection {
-  background: rgb(var(--aqua-light));
+  background: rgb(var(--aqua));
   color: rgb(var(--navy));
 }
 
@@ -188,23 +219,42 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @layer components {
-  /* Permukaan panel seragam dengan nuansa hijau hutan KIRA. */
+  /* Permukaan panel seragam dengan nuansa hutan KIRA. */
   .panel {
-    @apply rounded-3xl border border-teal-300/10 bg-gradient-to-b from-teal-900/70 to-navy/80 shadow-panel;
+    @apply rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/90 shadow-panel backdrop-blur-sm;
   }
 
   .panel-inset {
-    @apply rounded-2xl border border-mist/[0.06] bg-navy/40;
+    @apply rounded-2xl border border-earth/[0.08] bg-navy/40;
   }
 
   .chip-soft {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-mist/10 bg-mist/[0.04] px-2.5 py-1 text-xs font-semibold text-mist/55;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-earth/10 bg-earth/[0.05] px-2.5 py-1 text-xs font-semibold text-mist/60;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Gradasi aksen hangat: pastel → olive → rose. */
+  .text-gradient-accent {
+    background-image: linear-gradient(
+      105deg,
+      rgb(var(--aqua)) 0%,
+      rgb(var(--teal-300)) 48%,
+      rgb(var(--danger-text)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ring-earth {
+    box-shadow:
+      inset 0 1px 0 rgb(var(--earth-light) / 0.12),
+      0 24px 70px -40px rgb(var(--burgundy) / 0.8);
   }
 }
 

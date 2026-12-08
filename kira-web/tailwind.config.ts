@@ -9,15 +9,47 @@ const config: Config = {
     extend: {
       colors: {
         /*
-         * Palet KIRA (twine.net): navy → teal → aqua → mint → hijau muda.
-         *   #213A57  #0B6477  #14919B  #0AD1C8  #45DFB1  #80ED99
+         * Palet KIRA — "Pastel Earth":
+         *   #D7CAB7 Pastel Earth · #71774B Olive Green · #383C23 Green Kelp
+         *   #85383E Soiled Pink  · #3E0911 Dark Burgundy
+         *
+         * Lima warna di atas adalah warna sumber. Beberapa tint/shade turunan
+         * dipakai agar kontras teks tetap aman di mode gelap maupun terang.
          * Semua warna dibaca dari CSS variable (lihat globals.css) agar satu
          * set class Tailwind otomatis berganti antara mode gelap & terang.
          * Nama token = PERAN, bukan nilai:
          *   navy = latar halaman   mist = teks   teal = permukaan/status aman
          *   aqua = aksen utama     warn/alert = peringatan/bahaya
          *   soil = aksen tanah     disease = warna per kelas penyakit
+         *
+         * Token tambahan memakai nama warna aslinya supaya mudah dipakai
+         * untuk aksen dekoratif: earth, olive, kelp, rose, burgundy.
          */
+        earth: {
+          DEFAULT: v("earth"),
+          light: v("earth-light"),
+          dark: v("earth-dark"),
+        },
+        olive: {
+          DEFAULT: v("olive"),
+          light: v("olive-light"),
+          dark: v("olive-dark"),
+        },
+        kelp: {
+          DEFAULT: v("kelp"),
+          light: v("kelp-light"),
+          dark: v("kelp-dark"),
+        },
+        rose: {
+          DEFAULT: v("rose"),
+          light: v("rose-light"),
+          dark: v("rose-dark"),
+        },
+        burgundy: {
+          DEFAULT: v("burgundy"),
+          light: v("burgundy-light"),
+          dark: v("burgundy-dark"),
+        },
         navy: {
           DEFAULT: v("navy"),
           800: v("navy-800"),

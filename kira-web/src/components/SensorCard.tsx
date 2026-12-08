@@ -12,6 +12,7 @@ import {
 import { API_URL } from "@/lib/robot-client";
 import { useRobot } from "@/context/RobotContext";
 import ProximityMeter from "@/components/ProximityMeter";
+import { DEMO_TELEMETRY } from "@/lib/demo";
 import type { RobotTelemetry } from "@/lib/types";
 
 const POLL_MS = 5000;
@@ -68,10 +69,10 @@ export default function SensorCard() {
     };
   }, []);
 
-  if (!API_URL) return null;
-
   // Saat terhubung, pakai telemetry live dari WebSocket (tiap ~2 detik).
-  const data = telemetry ?? polled;
+  const demo = !API_URL && !telemetry;
+  const data =
+    telemetry ?? polled ?? (demo ? DEMO_TELEMETRY : null);
 
   const soil = data?.soil ?? 0;
   const left = data?.motorLeft ?? data?.motor ?? 0;
@@ -95,7 +96,7 @@ export default function SensorCard() {
   return (
     <section
       aria-labelledby="sensor-title"
-      className="overflow-hidden rounded-3xl border border-teal-300/10 bg-gradient-to-b from-teal-900/70 to-navy/80 p-5 shadow-panel sm:p-6"
+      className="overflow-hidden rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/85 via-navy/70 to-navy/90 p-5 shadow-panel sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -112,7 +113,9 @@ export default function SensorCard() {
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
             data
-              ? "border-teal-300/30 bg-teal-500/15 text-teal-200"
+              ? demo
+                ? "border-earth/15 bg-earth/[0.05] text-mist/60"
+                : "border-olive/35 bg-olive/15 text-earth"
               : "border-mist/10 bg-mist/[0.04] text-mist/50"
           }`}
         >
@@ -120,7 +123,13 @@ export default function SensorCard() {
             className={`size-3.5 ${data ? "" : "opacity-40"}`}
             aria-hidden="true"
           />
-          {data ? "Live" : offline ? "Menunggu robot" : "Memuat..."}
+          {demo
+            ? "Contoh data"
+            : data
+              ? "Live"
+              : offline
+                ? "Menunggu robot"
+                : "Memuat..."}
         </span>
       </div>
 

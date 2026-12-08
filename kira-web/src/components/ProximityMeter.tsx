@@ -159,7 +159,7 @@ export default function ProximityMeter({
           className="absolute inset-0 rounded-full opacity-50"
           style={{
             background:
-              "linear-gradient(to right, rgba(239,107,87,0.55) 0%, rgba(239,107,87,0.55) 13.33%, rgba(244,185,66,0.5) 13.33%, rgba(244,185,66,0.5) 33.33%, rgba(20,145,155,0.45) 33.33%, rgba(20,145,155,0.45) 100%)",
+              "linear-gradient(to right, rgb(var(--alert) / 0.6) 0%, rgb(var(--alert) / 0.6) 13.33%, rgb(var(--warn) / 0.55) 13.33%, rgb(var(--warn) / 0.55) 33.33%, rgb(var(--teal-500) / 0.5) 33.33%, rgb(var(--teal-500) / 0.5) 100%)",
           }}
         />
         {/* Panjang bar mengikuti jarak: 0 cm pendek, 150 cm penuh. */}
@@ -176,7 +176,7 @@ export default function ProximityMeter({
         {known && (
           <span
             aria-hidden="true"
-            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-navy bg-mist shadow-[0_0_0_3px_rgba(232,250,245,0.18)]"
+            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-navy bg-mist shadow-[0_0_0_3px_rgb(var(--mist)/0.2)]"
             style={{ left: `${pct}%` }}
           />
         )}

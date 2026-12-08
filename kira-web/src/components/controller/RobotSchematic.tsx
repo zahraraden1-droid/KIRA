@@ -14,9 +14,9 @@ const COLORS = {
   unknown: "rgb(var(--teal-500))",
   mist: "rgb(var(--mist))",
   aqua: "rgb(var(--aqua))",
-  // Selalu terang: dipakai di atas badan robot yang berwarna teal.
-  onBody: "#E8FAF5",
-  navy: "#0F1E31",
+  // Selalu terang: dipakai di atas badan robot yang berwarna olive/kelp.
+  onBody: "#F2EDE7",
+  navy: "#1C1E11",
 };
 
 function toneOf(distance: number | undefined, valid: boolean | undefined) {
@@ -105,7 +105,7 @@ export default function RobotSchematic({
         </span>
       </div>
 
-      <div className="relative mt-3 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-mist/[0.06] bg-[radial-gradient(circle_at_50%_35%,rgba(10,209,200,0.14),transparent_62%)]">
+      <div className="relative mt-3 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-earth/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgb(var(--olive)/0.2),transparent_62%)]">
         <svg
           viewBox="0 0 380 300"
           role="img"
@@ -118,14 +118,14 @@ export default function RobotSchematic({
         >
           <defs>
             <linearGradient id="kiraBody" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#14919B" />
-              <stop offset="0.55" stopColor="#0B6477" />
-              <stop offset="1" stopColor="#0A2B3A" />
+              <stop offset="0" stopColor="#71774B" />
+              <stop offset="0.55" stopColor="#383C23" />
+              <stop offset="1" stopColor="#1C1E11" />
             </linearGradient>
             <linearGradient id="kiraTrack" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#162A42" />
-              <stop offset="0.5" stopColor="#213A57" />
-              <stop offset="1" stopColor="#162A42" />
+              <stop offset="0" stopColor="#3E0911" />
+              <stop offset="0.5" stopColor="#85383E" />
+              <stop offset="1" stopColor="#3E0911" />
             </linearGradient>
             <radialGradient id="kiraGlow" cx="0.5" cy="0.5" r="0.5">
               <stop offset="0" stopColor={COLORS.aqua} stopOpacity="0.5" />
@@ -138,7 +138,7 @@ export default function RobotSchematic({
           <path
             d="M262 258 q12 -9 24 0 M286 262 q11 -9 22 0 M306 256 q10 -8 20 0"
             fill="none"
-            stroke="#14919B"
+            stroke="#71774B"
             strokeWidth="2"
             strokeLinecap="round"
             opacity="0.9"
@@ -146,7 +146,7 @@ export default function RobotSchematic({
           <path
             d="M316 247 q8 -12 0 -20 M322 248 q13 -10 8 -24"
             fill="none"
-            stroke="#80ED99"
+            stroke="#A7B07C"
             strokeWidth="2"
             strokeLinecap="round"
             opacity="0.7"
@@ -224,7 +224,7 @@ export default function RobotSchematic({
               height="124"
               rx="15"
               fill="url(#kiraTrack)"
-              stroke="#0AD1C8"
+              stroke="#D7CAB7"
               strokeWidth="1.5"
             />
             <rect
@@ -234,7 +234,7 @@ export default function RobotSchematic({
               height="124"
               rx="15"
               fill="url(#kiraTrack)"
-              stroke="#0AD1C8"
+              stroke="#D7CAB7"
               strokeWidth="1.5"
             />
             {[104, 120, 136, 152, 168, 184].map((y) => (
@@ -244,7 +244,7 @@ export default function RobotSchematic({
                   y1={y}
                   x2="132"
                   y2={y}
-                  stroke="#0AD1C8"
+                  stroke="#D7CAB7"
                   strokeWidth="2"
                   strokeLinecap="round"
                   opacity="0.8"
@@ -254,7 +254,7 @@ export default function RobotSchematic({
                   y1={y}
                   x2="266"
                   y2={y}
-                  stroke="#0AD1C8"
+                  stroke="#D7CAB7"
                   strokeWidth="2"
                   strokeLinecap="round"
                   opacity="0.8"
@@ -319,7 +319,7 @@ export default function RobotSchematic({
             height="144"
             rx="26"
             fill="url(#kiraBody)"
-            stroke="#0AD1C8"
+            stroke="#D7CAB7"
             strokeWidth="1.5"
           />
           <rect
@@ -328,8 +328,8 @@ export default function RobotSchematic({
             width="80"
             height="110"
             rx="18"
-            fill="#0A1A2B"
-            stroke="#0B6477"
+            fill="#1C1E11"
+            stroke="#71774B"
             strokeWidth="1"
           />
 
@@ -344,8 +344,8 @@ export default function RobotSchematic({
               width="36"
               height="16"
               rx="5"
-              fill="#0F1E31"
-              stroke="#45DFB1"
+              fill="#1C1E11"
+              stroke="#D7CAB7"
               strokeWidth="1.5"
             />
             <circle cx="201" cy="92" r="4.5" fill={COLORS.aqua} />
@@ -381,7 +381,7 @@ export default function RobotSchematic({
             y1="140"
             x2="214"
             y2="140"
-            stroke="#0AD1C8"
+            stroke="#D7CAB7"
             strokeWidth="1"
           />
           <circle cx="176" cy="154" r="3" fill={COLORS.aqua} opacity="0.85" />
@@ -395,8 +395,8 @@ export default function RobotSchematic({
             width="56"
             height="14"
             rx="7"
-            fill={power ? "rgba(128,237,153,0.16)" : "rgba(239,107,87,0.14)"}
-            stroke={power ? "#14919B" : "#EF6B57"}
+            fill={power ? "rgba(167,176,124,0.18)" : "rgba(192,112,118,0.18)"}
+            stroke={power ? "#71774B" : "#85383E"}
             strokeWidth="1"
           />
           <circle
@@ -423,7 +423,7 @@ export default function RobotSchematic({
             y1="186"
             x2="292"
             y2="186"
-            stroke="#0AD1C8"
+            stroke="#D7CAB7"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -433,8 +433,8 @@ export default function RobotSchematic({
             width="12"
             height="16"
             rx="3"
-            fill="#0A2B3A"
-            stroke="#14919B"
+            fill="#1C1E11"
+            stroke="#71774B"
             strokeWidth="1"
           />
           <line

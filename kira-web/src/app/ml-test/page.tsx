@@ -40,7 +40,7 @@ export default function MLTestPage() {
         const tone = diseaseStyle(r.class).hex;
 
         // Garis gelap di bawah supaya kotak tetap terbaca di atas daun hijau.
-        ctx.strokeStyle = "rgba(8,18,31,0.75)";
+        ctx.strokeStyle = "rgba(62,9,17,0.78)";
         ctx.lineWidth = 7;
         ctx.strokeRect(x1, y1, boxWidth, boxHeight);
         ctx.strokeStyle = tone;
@@ -59,7 +59,7 @@ export default function MLTestPage() {
         ctx.font = "bold 16px sans-serif";
         const textWidth = ctx.measureText(label).width;
         const labelTop = Math.max(0, y1 - 26);
-        ctx.fillStyle = "rgba(15,30,49, 0.78)";
+        ctx.fillStyle = "rgba(28,30,17, 0.82)";
         ctx.fillRect(x1, labelTop, textWidth + 12, 26);
         ctx.fillStyle = tone;
         ctx.fillText(label, x1 + 6, labelTop + 18);
@@ -144,7 +144,8 @@ export default function MLTestPage() {
               AI Vision
             </span>
             <h1 className="mt-6 text-balance font-display text-4xl font-bold leading-[1.04] text-mist sm:text-5xl">
-              Deteksi & <span className="text-aqua">hitung</span> daun.
+              Deteksi & <span className="text-gradient-accent">hitung</span>{" "}
+              daun.
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-mist/60">
               Upload foto daun cabai atau tempel URL gambar. Roboflow hanya mendeteksi

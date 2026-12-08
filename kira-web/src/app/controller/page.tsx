@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import {
   Activity,
   ArrowDown,
@@ -13,7 +12,6 @@ import {
   Camera,
   FileJson,
   Hand,
-  Lock,
   Map as MapIcon,
   Power,
   PowerOff,
@@ -280,33 +278,6 @@ export default function ControllerPage() {
     return () => send({ type: "move", dir: "stop" });
   }, [send]);
 
-  if (!connected) {
-    return (
-      <div className="relative mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 py-20 text-center">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-aqua/10 blur-[100px]"
-        />
-        <span className="relative flex size-16 items-center justify-center rounded-2xl border border-aqua/20 bg-teal-900 text-aqua shadow-glow">
-          <Lock className="size-7" aria-hidden="true" />
-        </span>
-        <h1 className="relative mt-6 font-display text-2xl font-bold text-mist">
-          Hubungkan robot dulu
-        </h1>
-        <p className="relative mt-2 text-mist/55">
-          Controller hanya aktif saat robot terhubung. Kembali ke beranda lalu
-          tekan Hubungkan robot.
-        </p>
-        <Link
-          href="/"
-          className="relative mt-6 rounded-full bg-aqua px-6 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-aqua-light"
-        >
-          Ke beranda
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <div className="relative overflow-hidden">
       <div
@@ -324,9 +295,15 @@ export default function ControllerPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aqua">
               Kontrol langsung
             </p>
-            <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/30 bg-teal-500/15 px-2.5 py-1 text-[11px] font-semibold text-teal-200">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                connected
+                  ? "border-olive/35 bg-olive/15 text-earth"
+                  : "border-earth/15 bg-earth/[0.05] text-mist/55"
+              }`}
+            >
               <Activity className="size-3.5" aria-hidden="true" />
-              Siap dikendalikan
+              {connected ? "Siap dikendalikan" : "Mode demo"}
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-mist/10 bg-mist/[0.04] px-2.5 py-1 text-[11px] font-semibold text-mist/55">
               <Smartphone className="size-3.5 text-aqua" aria-hidden="true" />
@@ -334,7 +311,7 @@ export default function ControllerPage() {
             </span>
           </div>
           <h1 className="mt-2 font-display text-3xl font-bold text-mist sm:text-4xl">
-            Controller robot
+            <span className="text-gradient-accent">Controller</span> robot
           </h1>
           <p className="mt-2 max-w-2xl text-mist/55">
             Geser tuas ke arah maju atau mundur. Tuas mengunci di posisi
@@ -342,6 +319,26 @@ export default function ControllerPage() {
             Di laptop bisa pakai panah/WASD, Escape untuk berhenti.
           </p>
         </header>
+
+        {!connected && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-earth/20 bg-earth/[0.06] px-4 py-3 text-xs leading-relaxed text-earth/75">
+            <ShieldAlert
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <p>
+              <strong className="font-semibold text-earth">Mode demo.</strong>{" "}
+              Masukkan password robot di{" "}
+              <a
+                href="/#akses-robot"
+                className="font-semibold text-earth underline decoration-earth/40 underline-offset-2 hover:decoration-earth"
+              >
+                kartu koneksi beranda
+              </a>{" "}
+              untuk mengaktifkan tuas, servo, dan kontrol kamera.
+            </p>
+          </div>
+        )}
 
         <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-aqua/20 bg-aqua/[0.07] px-4 py-3 text-xs leading-relaxed text-aqua-light sm:hidden">
           <Smartphone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -351,7 +348,11 @@ export default function ControllerPage() {
           </p>
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-[2rem] border border-teal-300/15 bg-gradient-to-br from-teal-900/85 via-navy/75 to-navy/95 shadow-[0_30px_90px_-50px_var(--shadow-drop)]">
+        <section className="relative mt-6 overflow-hidden rounded-[2rem] border border-earth/15 bg-gradient-to-br from-teal-900/90 via-navy/75 to-burgundy/25 shadow-[0_30px_90px_-50px_var(--shadow-drop)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-earth/45 to-transparent"
+          />
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mist/[0.07] px-5 py-4">
             <div>
               <h2 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
@@ -560,7 +561,7 @@ export default function ControllerPage() {
 
         {/* Mode, mapping, dan daya */}
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
@@ -632,7 +633,7 @@ export default function ControllerPage() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
@@ -722,7 +723,7 @@ export default function ControllerPage() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-5 shadow-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
@@ -798,7 +799,7 @@ export default function ControllerPage() {
           </section>
         </div>
 
-        <section className="mt-6 rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
+        <section className="mt-6 rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-5 shadow-panel">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
@@ -889,7 +890,7 @@ export default function ControllerPage() {
         </section>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-5 shadow-panel">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 font-display text-lg font-bold text-mist">
                 <ScanEye className="size-5 text-aqua" aria-hidden="true" />
@@ -958,7 +959,7 @@ export default function ControllerPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-mist/10 bg-teal-900/50 p-5 shadow-panel">
+          <section className="rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-5 shadow-panel">
             <h3 className="font-display text-lg font-bold text-mist">
               Perintah terakhir
             </h3>

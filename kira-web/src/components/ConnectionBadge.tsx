@@ -19,7 +19,7 @@ const STYLES: Record<
   },
   connected: {
     label: "Robot terhubung",
-    dot: "bg-teal-300 shadow-[0_0_10px_rgba(128,237,153,0.75)]",
+    dot: "bg-teal-300 shadow-[0_0_12px_-1px_rgb(var(--teal-300))]",
     wrap: "border-teal-300/30 bg-teal-500/15 text-teal-200",
   },
   error: {

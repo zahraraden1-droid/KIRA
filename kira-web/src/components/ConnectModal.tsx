@@ -44,7 +44,7 @@ export default function ConnectModal({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-burgundy/55 p-4 backdrop-blur-md"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -53,8 +53,12 @@ export default function ConnectModal({ open, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="connect-title"
-        className="w-full max-w-sm rounded-3xl border border-mist/10 bg-teal-900 p-6 shadow-2xl"
+        className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-earth/15 bg-teal-900 p-6 shadow-[0_35px_110px_-40px_rgb(var(--burgundy))]"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-earth/50 to-transparent"
+        />
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
@@ -96,7 +100,7 @@ export default function ConnectModal({ open, onClose }: Props) {
             className="mt-1.5 w-full rounded-xl border border-mist/10 bg-navy/60 px-3 py-2.5 text-mist outline-none transition-colors placeholder:text-mist/30 focus:border-aqua/60"
           />
           {error && (
-            <p id="connect-error" className="mt-2 text-sm text-alert">
+            <p id="connect-error" className="mt-2 text-sm text-danger-text">
               {error}
             </p>
           )}

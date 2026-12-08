@@ -168,7 +168,7 @@ export default function PlantMonitorCard() {
   return (
     <section
       aria-labelledby="monitor-title"
-      className="overflow-hidden rounded-3xl border border-mist/10 bg-teal-900 shadow-panel"
+      className="overflow-hidden rounded-3xl border border-earth/15 bg-gradient-to-b from-teal-900 to-navy/95 shadow-panel"
     >
       <div className="flex items-center justify-between gap-3 border-b border-mist/[0.07] px-5 py-4">
         <div>
@@ -247,7 +247,7 @@ export default function PlantMonitorCard() {
                 return (
                   <div
                     key={i}
-                    className="absolute rounded-sm border-2 shadow-[0_0_0_1px_rgba(8,21,35,0.65)]"
+                    className="absolute rounded-sm border-2 shadow-[0_0_0_1px_rgb(var(--burgundy)/0.7)]"
                     style={{
                       borderColor: diseaseStyle(r.class).hex,
                       left: `${left}%`,

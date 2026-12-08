@@ -2,13 +2,11 @@
 
 import { diseaseStyle } from "@/lib/disease";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import {
   Activity,
   Camera,
   Eye,
   EyeOff,
-  Lock,
   Play,
   RefreshCw,
   ScanEye,
@@ -17,6 +15,7 @@ import {
   VideoOff,
 } from "lucide-react";
 import { useRobot } from "@/context/RobotContext";
+import RobotLock from "@/components/RobotLock";
 import { API_URL, robotClient } from "@/lib/robot-client";
 import {
   diagnose,
@@ -211,38 +210,24 @@ export default function CameraDebugPage() {
 
   if (!connected) {
     return (
-      <div className="relative mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 py-20 text-center">
-        <span className="relative flex size-16 items-center justify-center rounded-2xl border border-aqua/20 bg-teal-900 text-aqua shadow-glow">
-          <Lock className="size-7" aria-hidden="true" />
-        </span>
-        <h1 className="relative mt-6 font-display text-2xl font-bold text-mist">
-          Hubungkan robot dulu
-        </h1>
-        <p className="relative mt-2 text-mist/55">
-          Halaman debug kamera aktif saat robot terhubung. Kembali ke beranda
-          lalu tekan Hubungkan robot.
-        </p>
-        <Link
-          href="/"
-          className="relative mt-6 rounded-full bg-aqua px-5 py-2.5 text-sm font-semibold text-navy"
-        >
-          Ke beranda
-        </Link>
-      </div>
+      <RobotLock
+        feature="kamera"
+        description="Stream ESP32-CAM, kotak deteksi Roboflow, dan scan AI hanya tersedia setelah robot terhubung. Kamera tetap terkunci agar tidak menarik data dari sesi yang belum aman."
+      />
     );
   }
 
   const btn =
-    "inline-flex items-center gap-2 rounded-full border border-mist/10 bg-mist/5 px-4 py-2 text-sm font-semibold text-mist transition-colors hover:bg-mist/10";
+    "inline-flex items-center gap-2 rounded-full border border-earth/15 bg-earth/[0.05] px-4 py-2 text-sm font-semibold text-mist transition-colors hover:border-earth/30 hover:bg-earth/10";
   const btnGold =
-    "inline-flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-semibold text-navy transition-opacity hover:opacity-90";
+    "inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-aqua to-aqua-light px-4 py-2 text-sm font-semibold text-navy shadow-[0_12px_30px_-18px_rgb(var(--aqua)/0.9)] transition-all hover:-translate-y-0.5 hover:brightness-105";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-mist">
-            Debug Kamera
+            Debug <span className="text-gradient-accent">Kamera</span>
           </h1>
           <p className="text-sm text-mist/55">
             Tampilan realtime ESP32-CAM dan kotak deteksi Roboflow untuk
@@ -270,7 +255,7 @@ export default function CameraDebugPage() {
         {/* ---------- Viewer ---------- */}
         <section className="space-y-4">
           <div
-            className="relative w-full overflow-hidden rounded-2xl border border-mist/10 bg-navy-950"
+            className="relative w-full overflow-hidden rounded-2xl border border-earth/15 bg-burgundy shadow-[inset_0_0_80px_rgb(var(--burgundy-dark)/0.8)]"
             style={{ aspectRatio: `${frameW} / ${frameH}` }}
           >
             {streamUrl && !streamError ? (
@@ -315,7 +300,11 @@ export default function CameraDebugPage() {
                 {result.preds.map((p, i) => {
                   const d = diseaseStyle(p.c);
                   const color =
-                    d.key !== "other" ? d.hex : p.t ? "#80ED99" : "#0AD1C8";
+                    d.key !== "other"
+                      ? d.hex
+                      : p.t
+                        ? "rgb(var(--safe))"
+                        : "rgb(var(--aqua))";
                   const fs = Math.max(11, (result.h || frameH) / 24);
                   return (
                     <g key={i} opacity={stale ? 0.45 : 1}>
@@ -348,11 +337,11 @@ export default function CameraDebugPage() {
             )}
 
             <div className="absolute left-3 top-3 flex flex-wrap gap-2 text-[11px] font-semibold">
-              <span className="rounded-md bg-navy-950/80 px-2 py-1 text-mist">
+              <span className="rounded-md bg-burgundy/85 px-2 py-1 text-earth">
                 {frame ? `frame #${frame.id} · ${frame.src}` : "belum ada frame"}
               </span>
               {stale && showBoxes && (
-                <span className="rounded-md bg-amber-500/80 px-2 py-1 text-black">
+                <span className="rounded-md border border-warn/40 bg-warn/90 px-2 py-1 text-burgundy">
                   kotak dari scan #{result?.id} (frame lama)
                 </span>
               )}
@@ -467,7 +456,7 @@ export default function CameraDebugPage() {
 
         {/* ---------- Sidebar ---------- */}
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-mist/10 bg-mist/[0.03] p-4">
+          <div className="rounded-2xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-4">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-mist">
               <Camera className="size-4" aria-hidden="true" /> Hasil AI terakhir
             </h2>
@@ -534,7 +523,7 @@ export default function CameraDebugPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-mist/10 bg-mist/[0.03] p-4">
+          <div className="rounded-2xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-4">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-mist">
               <Activity className="size-4" aria-hidden="true" /> Kesehatan ESP32-CAM
             </h2>
@@ -569,7 +558,7 @@ export default function CameraDebugPage() {
       </div>
 
       {/* ---------- Log ---------- */}
-      <section className="mt-6 rounded-2xl border border-mist/10 bg-mist/[0.03] p-4">
+      <section className="mt-6 rounded-2xl border border-earth/10 bg-gradient-to-b from-teal-900/80 via-navy/70 to-navy/85 p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-mist">Log kejadian</h2>
           <button type="button" className="text-xs text-mist/50 hover:text-mist" onClick={() => setLog([])}>

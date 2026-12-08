@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -12,8 +11,9 @@ import {
   Unplug,
 } from "lucide-react";
 import { useRobot } from "@/context/RobotContext";
-import ConnectModal from "@/components/ConnectModal";
+import ConnectCard from "@/components/ConnectCard";
 import PlantMonitorCard from "@/components/PlantMonitorCard";
+import RobotStatus from "@/components/RobotStatus";
 import SensorCard from "@/components/SensorCard";
 
 const STEPS = [
@@ -36,9 +36,7 @@ const STEPS = [
 
 export default function HomePage() {
   const { status, disconnect } = useRobot();
-  const [modalOpen, setModalOpen] = useState(false);
   const connected = status === "connected";
-  const connecting = status === "connecting";
 
   return (
     <div className="relative overflow-hidden">
@@ -48,11 +46,15 @@ export default function HomePage() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-aqua/10 blur-[130px]"
+        className="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-earth/10 blur-[130px]"
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-40 top-48 size-[420px] rounded-full bg-teal-500/20 blur-[130px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 right-1/4 size-[360px] rounded-full bg-rose/10 blur-[120px]"
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-10 lg:pt-16">
@@ -65,7 +67,8 @@ export default function HomePage() {
 
             <h1 className="mt-6 text-balance font-display text-4xl font-bold leading-[1.04] text-mist sm:text-5xl lg:text-6xl">
               Tanaman sekolah,{" "}
-              <span className="text-aqua">dipantau</span> dari satu layar.
+              <span className="text-gradient-accent">dipantau</span> dari satu
+              layar.
             </h1>
 
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-mist/60">
@@ -79,7 +82,7 @@ export default function HomePage() {
                 <>
                   <Link
                     href="/controller"
-                    className="group inline-flex items-center gap-2 rounded-full bg-aqua px-6 py-3 text-sm font-bold text-navy transition-colors hover:bg-aqua-light"
+                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-aqua to-aqua-light px-6 py-3 text-sm font-bold text-navy shadow-[0_18px_45px_-22px_rgb(var(--aqua)/0.9)] transition-all hover:-translate-y-0.5 hover:brightness-105"
                   >
                     <Gamepad2 className="size-4" aria-hidden="true" />
                     Buka controller
@@ -99,21 +102,20 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => setModalOpen(true)}
-                    disabled={connecting}
-                    className="group inline-flex items-center gap-2 rounded-full bg-aqua px-6 py-3 text-sm font-bold text-navy transition-colors hover:bg-aqua-light disabled:opacity-50"
+                  <a
+                    href="#akses-robot"
+                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-aqua to-aqua-light px-6 py-3 text-sm font-bold text-navy shadow-[0_18px_45px_-22px_rgb(var(--aqua)/0.9)] transition-all hover:-translate-y-0.5 hover:brightness-105"
                   >
                     <Plug className="size-4" aria-hidden="true" />
-                    {connecting ? "Menghubungkan..." : "Hubungkan robot"}
+                    Masukkan password
                     <ArrowRight
                       className="size-4 transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
-                  </button>
+                  </a>
                   <span className="text-sm text-mist/60">
-                    Controller terbuka setelah robot terhubung.
+                    Kartu koneksi ada di bawah — kamera terbuka setelah robot
+                    terhubung.
                   </span>
                 </>
               )}
@@ -153,10 +155,14 @@ export default function HomePage() {
           <PlantMonitorCard />
         </section>
 
+        <ConnectCard />
+
+        <RobotStatus />
+
         <section className="mt-16 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <SensorCard />
 
-          <div className="rounded-3xl border border-mist/10 bg-teal-900/50 p-6 shadow-panel">
+          <div className="rounded-3xl border border-earth/10 bg-gradient-to-b from-teal-900/85 via-navy/75 to-navy/90 p-6 shadow-panel">
             <h2 className="font-display text-lg font-bold text-mist">
               Cara kerja
             </h2>
@@ -167,9 +173,9 @@ export default function HomePage() {
             <ol className="mt-5 space-y-4">
               {STEPS.map(({ icon: Icon, title, body }, i) => (
                 <li key={title} className="flex gap-3">
-                  <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-800 text-aqua">
+                  <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-earth/10 bg-gradient-to-br from-teal-800 to-kelp text-earth shadow-[inset_0_1px_0_rgb(var(--earth)/0.12)]">
                     <Icon className="size-4" aria-hidden="true" />
-                    <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-navy font-mono text-[10px] font-bold text-aqua ring-1 ring-aqua/40">
+                    <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-navy font-mono text-[10px] font-bold text-earth ring-1 ring-earth/40">
                       {i + 1}
                     </span>
                   </span>
@@ -185,8 +191,6 @@ export default function HomePage() {
           </div>
         </section>
       </div>
-
-      <ConnectModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   );
 }

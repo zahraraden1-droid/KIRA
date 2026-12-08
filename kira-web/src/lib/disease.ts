@@ -29,7 +29,7 @@ export const DISEASES: Record<DiseaseKey, DiseaseStyle> = {
   healthy: {
     key: "healthy",
     name: "Sehat",
-    hex: "#80ED99",
+    hex: "#A7B07C",
     text: "text-disease-healthy",
     chip: "border-disease-healthy/30 bg-disease-healthy/15 text-disease-healthy",
     dot: "bg-disease-healthy",
@@ -37,7 +37,7 @@ export const DISEASES: Record<DiseaseKey, DiseaseStyle> = {
   curl: {
     key: "curl",
     name: "Leaf curl",
-    hex: "#F4B942",
+    hex: "#C7B070",
     text: "text-disease-curl",
     chip: "border-disease-curl/30 bg-disease-curl/15 text-disease-curl",
     dot: "bg-disease-curl",
@@ -45,7 +45,7 @@ export const DISEASES: Record<DiseaseKey, DiseaseStyle> = {
   spot: {
     key: "spot",
     name: "Leaf spot",
-    hex: "#EF6B57",
+    hex: "#E89096",
     text: "text-disease-spot",
     chip: "border-disease-spot/30 bg-disease-spot/15 text-disease-spot",
     dot: "bg-disease-spot",
@@ -53,7 +53,7 @@ export const DISEASES: Record<DiseaseKey, DiseaseStyle> = {
   whitefly: {
     key: "whitefly",
     name: "Whitefly",
-    hex: "#A78BFA",
+    hex: "#D7CAB7",
     text: "text-disease-whitefly",
     chip: "border-disease-whitefly/30 bg-disease-whitefly/15 text-disease-whitefly",
     dot: "bg-disease-whitefly",
@@ -61,7 +61,7 @@ export const DISEASES: Record<DiseaseKey, DiseaseStyle> = {
   yellowish: {
     key: "yellowish",
     name: "Yellowish",
-    hex: "#FACC15",
+    hex: "#E2D09C",
     text: "text-disease-yellowish",
     chip: "border-disease-yellowish/30 bg-disease-yellowish/15 text-disease-yellowish",
     dot: "bg-disease-yellowish",
@@ -69,7 +69,7 @@ export const DISEASES: Record<DiseaseKey, DiseaseStyle> = {
   other: {
     key: "other",
     name: "Lainnya",
-    hex: "#0AD1C8",
+    hex: "#A99E8C",
     text: "text-aqua",
     chip: "border-aqua/30 bg-aqua/15 text-aqua",
     dot: "bg-aqua",

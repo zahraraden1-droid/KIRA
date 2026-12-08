@@ -6,8 +6,8 @@ import { Moon, Sun } from "lucide-react";
 type Theme = "dark" | "light";
 
 const THEME_COLOR: Record<Theme, string> = {
-  dark: "#0F1E31",
-  light: "#F3F8F5",
+  dark: "#0A0F0A",
+  light: "#D7CAB7",
 };
 
 function applyTheme(theme: Theme) {
