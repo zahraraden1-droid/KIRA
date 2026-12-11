@@ -71,7 +71,6 @@ func (a *API) Router() http.Handler {
 
 	r.Get("/api/health", a.health)
 	r.Post("/api/auth/login", a.login)
-	r.Handle("/media/*", http.StripPrefix("/media/", http.FileServer(http.Dir(filepath.Join(a.cfg.DataDir, "snapshots")))))
 
 	// Baca-saja publik: kartu "Foto terakhir" di beranda tampil
 	// sebelum pengguna menghubungkan robot. Isinya bukan data sensitif.

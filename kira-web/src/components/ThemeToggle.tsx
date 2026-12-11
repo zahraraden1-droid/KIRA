@@ -21,7 +21,7 @@ function applyTheme(theme: Theme) {
 
 /**
  * Pengalih mode gelap/terang. Mode terang untuk dipakai di kebun (kontras
- * tinggi di bawah matahari), mode gelap untuk demo/presentasi.
+ * tinggi di bawah matahari), mode gelap untuk presentasi.
  * Nilai awal sudah dipasang oleh skrip di <head> (lihat layout.tsx).
  */
 export default function ThemeToggle() {

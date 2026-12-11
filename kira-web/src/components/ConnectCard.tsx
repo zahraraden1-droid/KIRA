@@ -79,14 +79,14 @@ export default function ConnectCard() {
                 : "border-earth/15 bg-earth/[0.05] text-earth/60"
             }`}
           >
-            {connected ? "Aktif" : "Mode demo"}
+            {connected ? "Aktif" : "Terkunci"}
           </span>
         </div>
 
         <p className="mt-3 text-sm leading-relaxed text-mist/55">
           {connected
             ? "Sesi aman aktif. Kontrol, kamera, dan seluruh sensor robot sudah bisa diakses."
-            : "Masukkan password robot KIRA untuk mengaktifkan kontrol dan membuka kamera. Tanpa password, halaman berjalan dalam mode demo."}
+            : "Masukkan password robot KIRA untuk mengaktifkan kontrol dan membuka kamera. Controller dan kamera tetap terkunci sampai robot terhubung."}
         </p>
 
         {connected ? (
@@ -172,7 +172,7 @@ export default function ConnectCard() {
 
             <button
               type="submit"
-              disabled={!password || connecting}
+              disabled={!password || connecting || !API_URL}
               className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-aqua to-aqua-light px-6 py-3 text-sm font-bold text-navy shadow-[0_18px_45px_-22px_rgb(var(--aqua)/0.9)] transition-all hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
             >
               <Plug className="size-4" aria-hidden="true" />
@@ -183,12 +183,13 @@ export default function ConnectCard() {
             </button>
 
             {!API_URL && (
-              <p className="mt-3 rounded-xl border border-earth/10 bg-earth/[0.04] px-3 py-2 text-xs leading-relaxed text-mist/50">
-                Mode demo tanpa backend. Gunakan password{" "}
-                <code className="rounded bg-mist/10 px-1.5 py-0.5 font-mono text-earth">
-                  kira123
-                </code>
-                .
+              <p
+                role="alert"
+                className="mt-3 rounded-xl border border-alert/30 bg-alert/10 px-3 py-2 text-xs leading-relaxed text-danger-text"
+              >
+                Alamat backend KIRA belum dikonfigurasi (
+                <code className="font-mono">NEXT_PUBLIC_API_URL</code>). Hubungi
+                admin sistem.
               </p>
             )}
 

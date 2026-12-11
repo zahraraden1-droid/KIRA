@@ -7,8 +7,8 @@ import type {
 
 /**
  * Kontrak antara UI dan robot.
- * Implementasi nyata: `websocketRobotClient` (backend Go + WebSocket).
- * Fallback development tanpa backend: `mockRobotClient`.
+ * Satu-satunya implementasi: `websocketRobotClient` (backend Go + WebSocket).
+ * Backend wajib dikonfigurasi lewat NEXT_PUBLIC_API_URL.
  */
 export interface RobotClient {
   connect(password: string): Promise<void>;
@@ -27,45 +27,7 @@ export interface RobotClient {
   getToken(): string | null;
 }
 
-const MOCK_PASSWORD = process.env.NEXT_PUBLIC_MOCK_PASSWORD ?? "kira123";
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-export const mockRobotClient: RobotClient = {
-  async connect(password) {
-    await wait(800);
-    if (password !== MOCK_PASSWORD) {
-      throw new Error("Password robot salah. Periksa lagi lalu coba ulang.");
-    }
-  },
-  disconnect() {},
-  onClose() {},
-  onTelemetry() {
-    return () => {};
-  },
-  onSnapshot() {
-    return () => {};
-  },
-  onMessage() {
-    return () => {};
-  },
-  getToken() {
-    return null;
-  },
-  send(cmd) {
-    console.debug("[mock robot] perintah dikirim:", cmd);
-  },
-  async getLatestSnapshot() {
-    await wait(400);
-    return {
-      id: "mock-1",
-      plantName: "Hibiscus (A1)",
-      imageUrl: "/placeholder-plant.svg",
-      capturedAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
-    };
-  },
-};
-
-/** URL backend, mis. http://localhost:8080 (kosong = mode mock). */
+/** URL backend KIRA (wajib), mis. https://api.kira.example.com. Diisi lewat NEXT_PUBLIC_API_URL saat build. */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 const TOKEN_KEY = "kira.session";
 
@@ -138,6 +100,12 @@ class WebSocketRobotClient implements RobotClient {
 
   async connect(password: string): Promise<void> {
     this.disconnect();
+
+    if (!API_URL) {
+      throw new Error(
+        "Alamat backend KIRA belum dikonfigurasi (NEXT_PUBLIC_API_URL kosong)."
+      );
+    }
 
     let res: Response;
     try {
@@ -397,10 +365,8 @@ class WebSocketRobotClient implements RobotClient {
 
 export const websocketRobotClient: RobotClient = new WebSocketRobotClient();
 
-/** Tanpa NEXT_PUBLIC_API_URL, UI memakai mock supaya bisa dikembangkan offline. */
-export const robotClient: RobotClient = API_URL
-  ? websocketRobotClient
-  : mockRobotClient;
+/** Client tunggal yang dipakai seluruh UI. */
+export const robotClient: RobotClient = websocketRobotClient;
 
 function authHeaders(): Record<string, string> {
   const token = tokenStorage() ?? websocketRobotClient.getToken();

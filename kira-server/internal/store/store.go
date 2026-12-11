@@ -20,9 +20,8 @@ type SaveSnapshotInput struct {
 	ContentType string
 }
 
-// Store adalah abstraksi database. Implementasi:
-//   - local.go    : mode development tanpa Supabase (file + memori)
-//   - supabase.go : Postgres + Storage Supabase
+// Store adalah abstraksi database. Implementasi produksi: supabase.go
+// (Postgres + Storage Supabase).
 type Store interface {
 	SaveTelemetry(ctx context.Context, t model.Telemetry) error
 	SaveDetection(ctx context.Context, d model.Detection) error

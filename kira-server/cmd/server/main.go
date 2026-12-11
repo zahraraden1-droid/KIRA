@@ -19,15 +19,16 @@ import (
 )
 
 func main() {
-	cfg := config.Load()
 	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	slog.SetDefault(logger)
 
-	st, err := buildStore(cfg)
+	cfg, err := config.Load()
 	if err != nil {
-		logger.Error("gagal menyiapkan store", "err", err)
+		logger.Error("konfigurasi tidak valid, server tidak dijalankan", "err", err)
 		os.Exit(1)
 	}
+
+	st := store.NewSupabase(cfg.SupabaseURL, cfg.SupabaseServiceKey, cfg.SupabaseBucket)
 
 	sessions := session.New(cfg.SessionTTL)
 	telemetryCh := make(chan model.Telemetry, 128)
@@ -83,7 +84,6 @@ func main() {
 	logger.Info("KIRA server jalan",
 		"addr", cfg.Addr,
 		"store", st.Mode(),
-		"supabase", cfg.SupabaseEnabled(),
 		"cors", cfg.CORSOrigins,
 	)
 
@@ -91,13 +91,6 @@ func main() {
 		logger.Error("server berhenti", "err", err)
 		os.Exit(1)
 	}
-}
-
-func buildStore(cfg config.Config) (store.Store, error) {
-	if cfg.SupabaseEnabled() {
-		return store.NewSupabase(cfg.SupabaseURL, cfg.SupabaseServiceKey, cfg.SupabaseBucket), nil
-	}
-	return store.NewLocal(cfg.DataDir, cfg.PublicBaseURL)
 }
 
 func persistTelemetry(ctx context.Context, log *slog.Logger, st store.Store, ch <-chan model.Telemetry) {

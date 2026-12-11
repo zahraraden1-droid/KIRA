@@ -360,7 +360,7 @@ export default function RobotSchematic({
             opacity="0.45"
             letterSpacing="1"
           >
-            KAMERA CH0/CH1
+            KAMERA SERVO 0/1
           </text>
 
           {/* Detail bodi */}
@@ -572,7 +572,7 @@ export default function RobotSchematic({
         <div className="rounded-xl border border-mist/[0.06] bg-navy/40 px-2.5 py-2">
           <p className="flex items-center gap-1 text-mist/40">
             <Sprout className="size-3 text-aqua" aria-hidden="true" />
-            Probe CH2
+            Probe servo 2
           </p>
           <p className="mt-0.5 flex items-center gap-1 font-mono font-semibold text-aqua">
             {probeDown ? (

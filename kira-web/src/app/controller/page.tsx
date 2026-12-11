@@ -28,6 +28,7 @@ import AnalogStick from "@/components/controller/AnalogStick";
 import ProbeControl from "@/components/controller/ProbeControl";
 import RobotSchematic from "@/components/controller/RobotSchematic";
 import ProximityMeter from "@/components/ProximityMeter";
+import RobotLock from "@/components/RobotLock";
 import { describeCommand } from "@/lib/format";
 import {
   API_URL,
@@ -278,6 +279,16 @@ export default function ControllerPage() {
     return () => send({ type: "move", dir: "stop" });
   }, [send]);
 
+  // Controller hanya boleh dipakai saat robot terhubung.
+  if (!connected) {
+    return (
+      <RobotLock
+        feature="controller"
+        description="Tuas gerak, servo, dan kontrol kamera hanya aktif setelah robot terhubung. Controller tetap terkunci agar tidak ada perintah yang dikirim dari sesi yang belum aman."
+      />
+    );
+  }
+
   return (
     <div className="relative overflow-hidden">
       <div
@@ -297,13 +308,13 @@ export default function ControllerPage() {
             </p>
             <span
               className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
-                connected
+                robotOn
                   ? "border-olive/35 bg-olive/15 text-earth"
-                  : "border-earth/15 bg-earth/[0.05] text-mist/55"
+                  : "border-alert/30 bg-alert/10 text-danger-text"
               }`}
             >
               <Activity className="size-3.5" aria-hidden="true" />
-              {connected ? "Siap dikendalikan" : "Mode demo"}
+              {robotOn ? "Siap dikendalikan" : "Daya motor OFF"}
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-mist/10 bg-mist/[0.04] px-2.5 py-1 text-[11px] font-semibold text-mist/55">
               <Smartphone className="size-3.5 text-aqua" aria-hidden="true" />
@@ -320,22 +331,20 @@ export default function ControllerPage() {
           </p>
         </header>
 
-        {!connected && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-earth/20 bg-earth/[0.06] px-4 py-3 text-xs leading-relaxed text-earth/75">
+        {!robotOn && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-alert/25 bg-alert/[0.08] px-4 py-3 text-xs leading-relaxed text-danger-text">
             <ShieldAlert
               className="mt-0.5 size-4 shrink-0"
               aria-hidden="true"
             />
             <p>
-              <strong className="font-semibold text-earth">Mode demo.</strong>{" "}
-              Masukkan password robot di{" "}
-              <a
-                href="/#akses-robot"
-                className="font-semibold text-earth underline decoration-earth/40 underline-offset-2 hover:decoration-earth"
-              >
-                kartu koneksi beranda
-              </a>{" "}
-              untuk mengaktifkan tuas, servo, dan kontrol kamera.
+              <strong className="font-semibold">
+                Robot terhubung, tetapi daya motor masih OFF.
+              </strong>{" "}
+              {camOnline
+                ? "Tekan Nyalakan pada kartu daya agar relay L298N menyala."
+                : "Nyalakan robot dan pastikan ESP32-CAM online; relay daya dikendalikan kamera."}{" "}
+              Tuas hanya mengubah PWM — roda tidak bergerak tanpa suplai motor.
             </p>
           </div>
         )}
@@ -432,7 +441,7 @@ export default function ControllerPage() {
                   Servo &amp; probe
                 </h3>
                 <span className="hidden rounded-full border border-mist/10 bg-navy/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-mist/45 lg:inline-block">
-                  PCA9685
+                  PWM GPIO
                 </span>
               </div>
 
@@ -451,7 +460,7 @@ export default function ControllerPage() {
                     <span className="whitespace-nowrap font-medium text-mist/70">
                       Kamera naik/turun
                       <span className="ml-1 font-mono text-[10px] text-mist/35">
-                        CH0
+                        Servo 0
                       </span>
                     </span>
                     <span className="font-mono font-semibold text-aqua">
@@ -504,7 +513,7 @@ export default function ControllerPage() {
                     <span className="whitespace-nowrap font-medium text-mist/70">
                       Kamera kiri/kanan
                       <span className="ml-1 font-mono text-[10px] text-mist/35">
-                        CH1
+                        Servo 1
                       </span>
                     </span>
                     <span className="font-mono font-semibold text-aqua">

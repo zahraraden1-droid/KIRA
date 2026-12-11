@@ -1,6 +1,8 @@
 package config
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"time"
@@ -14,7 +16,6 @@ type Config struct {
 	DeviceID           string
 	SessionTTL         time.Duration
 	DataDir            string
-	PublicBaseURL      string
 	SupabaseURL        string
 	SupabaseServiceKey string
 	SupabaseBucket     string
@@ -22,24 +23,81 @@ type Config struct {
 	AIServiceURL       string
 }
 
-func Load() Config {
+// Load membaca konfigurasi dari .env / environment lalu memvalidasinya.
+// Server produksi tidak boleh jalan dengan kredensial kosong atau bawaan,
+// jadi kegagalan validasi dikembalikan sebagai error agar proses berhenti.
+func Load() (Config, error) {
 	loadDotEnv(".env")
 
-	return Config{
+	c := Config{
 		Addr:               env("ADDR", ":8080"),
-		CORSOrigins:        split(env("CORS_ORIGINS", "http://localhost:3000,http://localhost:3001")),
-		RobotPassword:      env("ROBOT_PASSWORD", "kira123"),
-		DeviceToken:        env("DEVICE_TOKEN", "change-me-device-token"),
+		CORSOrigins:        split(env("CORS_ORIGINS", "")),
+		RobotPassword:      env("ROBOT_PASSWORD", ""),
+		DeviceToken:        env("DEVICE_TOKEN", ""),
 		DeviceID:           env("DEVICE_ID", "kira-01"),
 		SessionTTL:         duration(env("SESSION_TTL", "12h"), 12*time.Hour),
 		DataDir:            env("DATA_DIR", "./data"),
-		PublicBaseURL:      strings.TrimRight(env("PUBLIC_BASE_URL", "http://localhost:8080"), "/"),
 		SupabaseURL:        strings.TrimRight(env("SUPABASE_URL", ""), "/"),
 		SupabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY", ""),
 		SupabaseBucket:     env("SUPABASE_BUCKET", "kira-snapshots"),
-		PlantName:          env("PLANT_NAME", "Hibiscus (A1)"),
+		PlantName:          env("PLANT_NAME", "Cabai (A1)"),
 		AIServiceURL:       normalizeURL(env("AI_SERVICE_URL", "")),
 	}
+	return c, c.Validate()
+}
+
+// Nilai contoh/bawaan yang pernah dipakai di dokumentasi dan firmware.
+// Menolaknya mencegah server produksi berjalan dengan kredensial yang umum diketahui.
+var weakSecrets = map[string]bool{
+	"kira123":                true,
+	"change-me":              true,
+	"change-me-device-token": true,
+	"password":               true,
+	"admin":                  true,
+	"12345678":               true,
+}
+
+const minSecretLen = 8
+
+// Validate memastikan semua konfigurasi wajib terisi dan aman untuk produksi.
+// Semua masalah dikumpulkan sekaligus supaya bisa diperbaiki dalam satu kali coba.
+func (c Config) Validate() error {
+	var problems []string
+
+	checkSecret := func(name, v string) {
+		switch {
+		case v == "":
+			problems = append(problems, name+" wajib diisi")
+		case weakSecrets[strings.ToLower(v)]:
+			problems = append(problems, name+" masih memakai nilai bawaan/contoh")
+		case len(v) < minSecretLen:
+			problems = append(problems, fmt.Sprintf("%s minimal %d karakter", name, minSecretLen))
+		}
+	}
+	checkSecret("ROBOT_PASSWORD", c.RobotPassword)
+	checkSecret("DEVICE_TOKEN", c.DeviceToken)
+	if c.RobotPassword != "" && c.RobotPassword == c.DeviceToken {
+		problems = append(problems, "ROBOT_PASSWORD dan DEVICE_TOKEN tidak boleh sama")
+	}
+
+	if !c.SupabaseEnabled() {
+		problems = append(problems, "SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY wajib diisi (data harus tersimpan permanen)")
+	}
+
+	if len(c.CORSOrigins) == 0 {
+		problems = append(problems, "CORS_ORIGINS wajib diisi dengan origin website KIRA")
+	}
+	for _, o := range c.CORSOrigins {
+		if o == "*" {
+			problems = append(problems, `CORS_ORIGINS tidak boleh "*"; sebutkan origin website secara eksplisit`)
+			break
+		}
+	}
+
+	if len(problems) == 0 {
+		return nil
+	}
+	return errors.New(strings.Join(problems, "; "))
 }
 
 func (c Config) SupabaseEnabled() bool {
@@ -60,9 +118,6 @@ func split(v string) []string {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
 		}
-	}
-	if len(out) == 0 {
-		out = []string{"http://localhost:3000", "http://localhost:3001"}
 	}
 	return out
 }

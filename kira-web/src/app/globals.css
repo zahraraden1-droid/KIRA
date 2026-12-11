@@ -8,7 +8,7 @@
  *   #85383E Soiled Pink  · #3E0911 Dark Burgundy
  *
  * Nilai disimpan sebagai "R G B" supaya modifier opacity Tailwind (/10)
- * tetap bekerja. Gelap = default (demo/presentasi). Terang = untuk kebun
+ * tetap bekerja. Gelap = default (presentasi). Terang = untuk kebun
  * (kontras tinggi di bawah matahari). Dipilih lewat data-theme pada <html>.
  */
 :root {

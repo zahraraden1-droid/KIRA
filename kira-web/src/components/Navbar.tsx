@@ -17,7 +17,7 @@ export default function Navbar() {
 
   const links = [
     { href: "/", label: "Beranda", icon: Home, locked: false },
-    { href: "/controller", label: "Controller", icon: Gamepad2, locked: false },
+    { href: "/controller", label: "Controller", icon: Gamepad2, locked },
     { href: "/camera", label: "Kamera", icon: Camera, locked },
   ];
 

@@ -17,19 +17,18 @@ Buka http://localhost:3000.
 `.env.local`:
 
 ```dotenv
-NEXT_PUBLIC_API_URL=http://localhost:8080
-NEXT_PUBLIC_MOCK_PASSWORD=kira123
+NEXT_PUBLIC_API_URL=https://api.domain-anda.com
 ```
 
-- `NEXT_PUBLIC_API_URL` harus sama dengan alamat `kira-server`.
-- Kalau variabel itu dikosongkan, UI otomatis memakai **mode mock** (tanpa backend), password `NEXT_PUBLIC_MOCK_PASSWORD`.
+- `NEXT_PUBLIC_API_URL` **wajib** dan harus sama dengan alamat `kira-server`. Nilainya ikut tertanam saat build, jadi ubah lalu build ulang bila alamat backend berganti.
+- Tidak ada mode demo/mock. Controller dan Kamera terkunci sampai robot terhubung.
 
-Password untuk masuk ke robot diatur di backend (`ROBOT_PASSWORD`, default `kira123`).
+Password untuk masuk ke robot diatur di backend (`ROBOT_PASSWORD`, tanpa nilai bawaan; lihat README utama).
 
 ## Fitur
 
 - **Beranda**: status koneksi, tombol Hubungkan robot (popup password), foto terakhir robot, dan kartu kondisi kebun (soil moisture, driver 2 motor L298N, status kamera) yang diperbarui tiap 5 detik.
-- **Controller** (terkunci sampai robot terhubung): tuas analog untuk maju/mundur dan belok kiri/kanan (pivot) dengan kecepatan proporsional yang posisinya terkunci (motor terus berjalan sampai tombol **Berhenti** ditekan; 2 motor L298N), kalibrasi servo PCA9685 (tiga servo CH0, CH1, CH2 yang masing-masing dikontrol terpisah), servo probe tanah (angkat/turunkan), servo kamera (kiri/kanan), kontrol **Vision AI** (target + mulai/hentikan + foto & analisis sekarang), riwayat perintah.
+- **Controller** (terkunci sampai robot terhubung): tuas analog untuk maju/mundur dan belok kiri/kanan (pivot) dengan kecepatan proporsional yang posisinya terkunci (motor terus berjalan sampai tombol **Berhenti** ditekan; 2 motor L298N), kalibrasi tiga servo (servo 0 kamera tilt, servo 1 kamera pan, servo 2 probe tanah yang masing-masing dikontrol terpisah), servo probe tanah (angkat/turunkan), servo kamera (kiri/kanan), kontrol **Vision AI** (target + mulai/hentikan + foto & analisis sekarang), riwayat perintah.
 
 ## Struktur
 
@@ -51,7 +50,7 @@ src/
 ├─ context/RobotContext.tsx   # state koneksi global
 └─ lib/
    ├─ types.ts                # tipe perintah, snapshot, telemetry
-   ├─ robot-client.ts         # websocketRobotClient + fallback mock
+   ├─ robot-client.ts         # websocketRobotClient (satu-satunya client)
    └─ format.ts               # format waktu, deskripsi perintah
 ```
 
@@ -80,5 +79,5 @@ Tuas analog mengirim arah dan `speed` (0–255) sesuai posisinya: semakin jauh d
 
 ## Catatan
 
-- Foto disajikan dari backend (`/media/...`) pada mode lokal, atau dari Supabase Storage pada mode Supabase. Keduanya URL absolut, jadi `<img>` biasa sudah cukup.
+- Foto disajikan dari Supabase Storage lewat URL absolut, jadi `<img>` biasa sudah cukup.
 - Sesi disimpan di `sessionStorage`; menutup tab berarti harus memasukkan password lagi.

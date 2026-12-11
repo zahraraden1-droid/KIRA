@@ -4,7 +4,7 @@ Sistem pemantauan tanaman dan kendali robot:
 
 - **Website** (Next.js + TypeScript) untuk melihat foto/sensor dan mengirim perintah.
 - **Backend** (Go + chi) sebagai satu-satunya WebSocket hub, penyimpan riwayat, dan jembatan ke Supabase.
-- **ESP32 Dev** menggerakkan 3 servo lewat PCA9685 (CH0 kamera naik/turun, CH1 kamera kiri/kanan, CH2 probe tanah), 2 motor lewat modul driver **L298N**, membaca soil moisture + ultrasonik depan & belakang, mengirim telemetry.
+- **ESP32 Dev** menggerakkan 3 servo langsung dari PWM ESP32 (GPIO 13 kamera naik/turun, GPIO 14 kamera kiri/kanan, GPIO 23 probe tanah), 2 motor lewat modul driver **L298N**, membaca soil moisture + ultrasonik depan & belakang, mengirim telemetry.
 - **ESP32 Dev punya 2 mode**: **manual** (tuas website) dan **otomatis** (mengikuti file mapping + ultrasonik depan; probe turun otomatis saat pot terdeteksi ultrasonik belakang).
 - **ESP32-CAM** memakai Roboflow **hanya untuk deteksi objek**; foto disimpan saat objek terdeteksi (atau capture manual), lalu penyakit diprediksi model ML KIRA. CAM ikut menerima status mode dari backend.
 
@@ -46,7 +46,7 @@ kira-server/                 -> backend Go + chi
   cmd/server/main.go            -> entrypoint
   internal/httpapi/             -> REST + auth
   internal/ws/hub.go            -> hub WebSocket
-  internal/store/               -> local (dev) / Supabase
+  internal/store/               -> Supabase (Postgres + Storage)
   supabase/schema.sql           -> skema database + bucket
 ESP32DevController/…​.ino        -> firmware ESP32 Dev
 ESP32CAMVision/…​.ino            -> firmware ESP32-CAM
@@ -66,23 +66,26 @@ go mod tidy
 go run ./cmd/server
 ```
 
-`go run` otomatis membaca `.env`. Tanpa Supabase, backend memakai mode **local**: metadata di memori, foto di `./data/snapshots`, disajikan di `/media/...`.
+`go run` otomatis membaca `.env`. Backend **hanya berjalan jika konfigurasi produksi lengkap dan aman**; kalau tidak, proses berhenti dengan daftar masalahnya. Tidak ada mode lokal/demo: data disimpan permanen di Supabase (lihat bagian 3).
 
-Isi `.env` minimal:
+Isi `.env` wajib:
 
 ```dotenv
 ADDR=:8080
-CORS_ORIGINS=http://localhost:3000
-ROBOT_PASSWORD=kira123
-DEVICE_TOKEN=change-me-device-token
-PUBLIC_BASE_URL=http://localhost:8080
+CORS_ORIGINS=https://kira.domain-anda.com      # origin website, tanpa "*"
+ROBOT_PASSWORD=<acak, min. 8 karakter>
+DEVICE_TOKEN=<acak, min. 8 karakter, beda dari password>
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ```
+
+`ROBOT_PASSWORD` dan `DEVICE_TOKEN` ditolak jika kosong, kurang dari 8 karakter, sama satu sama lain, atau memakai nilai contoh (`kira123`, `change-me-device-token`, dst.). Buat nilai acak, misalnya `openssl rand -hex 16`.
 
 Uji cepat:
 
 ```bash
 curl http://localhost:8080/api/health
-# {"ok":true,"store":"local","time":"..."}
+# {"ok":true,"store":"supabase","time":"..."}
 ```
 
 ### Endpoint
@@ -101,7 +104,6 @@ curl http://localhost:8080/api/health
 | POST | `/api/detections` | device | catat deteksi tanpa foto |
 | GET | `/ws/dashboard?token=` | sesi | WebSocket browser |
 | GET | `/ws/device?token=` | device | WebSocket ESP32 |
-| GET | `/media/*` | publik | foto mode lokal |
 | GET | `/api/mapping` | sesi | file mapping aktif + metadata (204 bila belum ada) |
 | POST | `/api/mapping` | sesi | unggah/ganti SATU file mapping JSON (multipart field `file`) |
 | DELETE | `/api/mapping` | sesi | hapus mapping aktif |
@@ -133,10 +135,7 @@ Device mengirim token lewat header `X-Device-Token` (HTTP) atau query `?token=` 
 SUPABASE_URL=https://xxxx.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 SUPABASE_BUCKET=kira-snapshots
-PUBLIC_BASE_URL=https://api.domain-anda.com
 ```
-
-`PUBLIC_BASE_URL` tidak dipakai untuk foto Supabase (backend memakai URL publik Storage), tetapi tetap dipakai pada mode lokal.
 
 Restart backend; `/api/health` akan menampilkan `"store":"supabase"`.
 
@@ -153,8 +152,7 @@ npm run dev
 `.env.local`:
 
 ```dotenv
-NEXT_PUBLIC_API_URL=http://localhost:8080
-NEXT_PUBLIC_MOCK_PASSWORD=kira123   # hanya untuk mode mock
+NEXT_PUBLIC_API_URL=https://api.domain-anda.com   # WAJIB, alamat backend KIRA
 
 # Roboflow Workflows: DETEKSI OBJEK saja (server-side, jangan pakai NEXT_PUBLIC_)
 ROBOFLOW_API_KEY=xxxxxxxxxxxxxxxx
@@ -188,7 +186,8 @@ Endpoint `POST /predict` dipakai frontend untuk klasifikasi per kotak deteksi.
 Buka <http://localhost:3000>, klik **Hubungkan robot**, masukkan `ROBOT_PASSWORD`.
 
 - Backend/robot harus memakai host yang bisa dijangkau browser. Kalau diuji dari HP, ganti `localhost` dengan IP laptop dan sesuaikan `CORS_ORIGINS`.
-- Kalau `NEXT_PUBLIC_API_URL` dikosongkan, UI kembali ke mode mock (berguna saat mendesain tampilan tanpa backend).
+- `NEXT_PUBLIC_API_URL` wajib diisi dan ikut tertanam saat `npm run build`. Jika kosong, tombol **Hubungkan robot** nonaktif dan UI menampilkan peringatan konfigurasi.
+- Controller dan Kamera terkunci sampai robot terhubung.
 
 ---
 
@@ -198,8 +197,6 @@ Arduino IDE → **Tools → Manage Libraries**:
 
 | Library | Versi | Dipakai |
 |---|---|---|
-| **Adafruit PWM Servo Driver Library** | 2.4.0+ | PCA9685 |
-| **Adafruit BusIO** | terbaru | dependency otomatis |
 | **ArduinoJson** | **7.x** | parsing JSON |
 | **WebSockets** (Markus Sattler / Links2004) | 2.4.1+ | client WS ke backend |
 
@@ -211,29 +208,36 @@ Board package: **esp32 by Espressif** (2.0.14+ atau 3.x). `esp32-camera` sudah t
 
 ## 6. Wiring ESP32 Dev
 
-### PCA9685 + servo
+### Servo langsung ke ESP32 (tanpa PCA9685)
 
-| PCA9685 | ESP32 Dev | Catatan |
+Tiga servo diberi sinyal PWM langsung dari GPIO ESP32. Tidak ada modul I2C,
+jadi GPIO 21/22 bebas dan satu titik kegagalan (PCA9685) hilang.
+
+| Servo | Pin sinyal ESP32 Dev | Fungsi |
 |---|---|---|
-| VCC (logic) | 3V3 | logic level aman untuk ESP32 |
-| GND | GND | **GND harus nyambung ke power servo juga** |
-| SDA | GPIO 21 | |
-| SCL | GPIO 22 | |
-| V+ | +5V adaptor | **jangan** dari 3V3 ESP32 |
-| CH0 | Servo kamera tilt | menggerakkan kamera naik/turun |
-| CH1 | Servo kamera pan | memutar kamera kiri/kanan |
-| CH2 | Servo probe tanah | menurunkan/menaikkan probe |
-| OE | — | biarkan (active-low, internal pull-down) |
+| Servo 0 | **GPIO 13** | kamera tilt (naik/turun) |
+| Servo 1 | **GPIO 14** | kamera pan (kiri/kanan) |
+| Servo 2 | **GPIO 23** | probe tanah (turun/naik) |
+
+| Kabel servo | Sambungkan ke | Catatan |
+|---|---|---|
+| Signal (oranye/kuning) | GPIO 13 / 14 / 23 | sinyal 3.3V dari ESP32, aman untuk SG90 |
+| V+ (merah) | **+5V adaptor/BEC terpisah** | **jangan** dari 3V3 atau 5V pin ESP32 |
+| GND (coklat/hitam) | GND adaptor **dan** GND ESP32 | GND wajib disatukan (common ground) |
 
 - Pakai adaptor 5V minimal 2–3 A kalau 3 servo SG90 bergerak bersamaan.
-- Semua GND (ESP32, PCA9685, adaptor servo) **harus disatukan**.
-- CH0, CH1, CH2 dikontrol **terpisah** (tidak diselaraskan). Kalau salah satu servo
-  bergerak kebalik karena posisi mekanik, atur per kanal:
+- Tambahkan kapasitor **470–1000 µF** antara +5V dan GND dekat servo untuk
+  menahan lonjakan arus; tanpa ini ESP32 bisa brownout/reset saat servo bergerak.
+- Ketiga servo dikontrol **terpisah** (tidak diselaraskan). Kalau salah satu servo
+  bergerak kebalik karena posisi mekanik, atur per servo:
 
 ```cpp
-#define SERVO1_INVERT  true     // balik arah servo CH1
+#define SERVO1_INVERT  true     // balik arah servo 1
 #define SERVO1_OFFSET  0        // geser sudut (derajat), misal 5
 ```
+
+- Pin yang dipakai firmware: GPIO 13/14/23. Hindari GPIO 0/2/12/15 (strapping),
+  6–11 (flash), dan 34–39 (input only).
 
 ### Modul L298N = driver 2 motor DC
 
@@ -283,7 +287,7 @@ Board package: **esp32 by Espressif** (2.0.14+ atau 3.x). `esp32-camera` sudah t
 
 - GPIO 34 hanya input, tanpa pull-up — memang untuk ADC.
 - Gunakan **ADC1** (32–39) karena ADC2 tidak bisa dipakai saat WiFi aktif.
-- HC-SR04 depan mengukur jarak hambatan di depan (cm). HC-SR04 belakang dipakai saat robot mundur: objek ≤ `REAR_OBSTACLE_CM` (20 cm) menghentikan motor, dan objek ≤ `POT_CM` (12 cm) menurunkan probe CH2 otomatis.
+- HC-SR04 depan mengukur jarak hambatan di depan (cm). HC-SR04 belakang dipakai saat robot mundur: objek ≤ `REAR_OBSTACLE_CM` (20 cm) menghentikan motor, dan objek ≤ `POT_CM` (12 cm) menurunkan servo probe otomatis.
 - Kedua ECHO 5V diturunkan ke 3.3V dengan pembagi tegangan 1k/2k sebelum masuk GPIO 18/19 supaya ESP32 tidak rusak. Jangkauan efektif ±2–400 cm, timeout 20 ms (±3.4 m).
 - Ambang "objek dekat" default 20 cm (`OBSTACLE_CM`); firmware mengirim `distance`, `distanceValid`, `obstacle`, `rearDistance`, `rearDistanceValid`, `rearObstacle` tiap telemetry. Monitoring jarak ditampilkan di beranda (SensorCard) dan Controller (dua ProximityMeter).
 - Tidak ada sensor hujan pada node ini. Modul L298N dipakai sebagai driver 2 motor DC.
@@ -300,7 +304,7 @@ Board package: **esp32 by Espressif** (2.0.14+ atau 3.x). `esp32-camera` sudah t
 
 #define BACKEND_HOST  "192.168.1.10"   // IP laptop/server backend
 #define BACKEND_PORT  8080
-#define DEVICE_TOKEN  "change-me-device-token"
+#define DEVICE_TOKEN  "ISI_SAMA_PERSIS_DENGAN_DEVICE_TOKEN_BACKEND"
 #define DEVICE_ID     "kira-01-dev"
 ```
 
@@ -364,7 +368,7 @@ Board: **ESP32 Dev Module** (Partition Scheme: **Default 4MB with spiffs (1.2MB 
 #### Web OTA Update (`ESP32DevController`)
 Setelah flash pertama lewat USB, firmware berikutnya bisa diunggah lewat browser:
 1. Pastikan ESP32 Dev terhubung ke WiFi (lihat IP di Serial Monitor, atau gunakan `http://esp32-dev.local/update`).
-2. Buka `http://<IP_ESP32>/update` di browser dan login (`OTA_USER` / `OTA_PASS`, default `admin` / `kira123`).
+2. Buka `http://<IP_ESP32>/update` di browser dan login (`OTA_USER` / `OTA_PASS`; ganti dari nilai bawaan sebelum dipakai).
 3. Pilih file `.bin` hasil export (*Sketch → Export Compiled Binary* di Arduino IDE) lalu klik **Upload & Flash Firmware**. Motor otomatis berhenti sebelum proses flash dimulai.
 
 ### ESP32-CAM (`ESP32CAMVision.ino`)
@@ -375,7 +379,7 @@ Setelah flash pertama lewat USB, firmware berikutnya bisa diunggah lewat browser
 
 #define BACKEND_HOST  "192.168.1.10"
 #define BACKEND_PORT  8080
-#define DEVICE_TOKEN  "change-me-device-token"
+#define DEVICE_TOKEN  "ISI_SAMA_PERSIS_DENGAN_DEVICE_TOKEN_BACKEND"
 #define DEVICE_ID     "kira-01-cam"
 ```
 
@@ -472,7 +476,7 @@ Kalau muncul `401 Unauthorized api_key ... not authorized for serverless inferen
    - unggah/ganti **file mapping** JSON. Satu file aktif; file baru langsung menggantikan yang lama dan dikirim ke firmware,
    - tuas analog untuk maju/mundur dan belok kiri/kanan (pivot) dengan kecepatan proporsional (semakin jauh digeser, semakin cepat). Posisi tuas terkunci: motor terus berjalan sampai tombol **Berhenti** ditekan,
    - radar jarak **depan** dan **belakang**; saat mundur, objek dekat menghentikan motor dan pot menurunkan probe otomatis,
-   - slider servo PCA9685 untuk kalibrasi (CH0 kamera naik/turun, CH1 kamera kiri/kanan, CH2 probe tanah),
+   - slider servo untuk kalibrasi (servo 0 kamera naik/turun, servo 1 kamera kiri/kanan, servo 2 probe tanah),
    - tombol kamera naik/turun, kamera kiri/kanan, dan probe tanah naik/turun,
    - **Vision AI**: isi target, klik **Mulai pantau**, atau **Foto + AI sekarang** untuk satu kali scan.
 7. Saat Roboflow di ESP32-CAM menemukan target/anomali:
@@ -596,10 +600,11 @@ Status kamera (`camOnline`, `camArmed`, `camBusy`, `camTarget`) hanya ditulis ol
 | `[WS] backend terputus` berulang | Backend tidak jalan / firewall memblokir port 8080 / salah IP |
 | `ws device upgrade gagal ... request origin not allowed` | Versi backend lama. Build/restart backend terbaru; endpoint device sekarang tidak memakai pengecekan Origin browser |
 | `/api/telemetry/latest` 502 + log `PGRST205` | Tabel Supabase belum dibuat. Jalankan `kira-server/supabase/schema.sql` di SQL Editor |
+| Backend langsung berhenti saat start | Baca pesan `konfigurasi tidak valid` di log: ada variabel `.env` yang kosong, lemah, atau masih nilai contoh |
 | Login selalu 401 | `ROBOT_PASSWORD` di `.env` backend berbeda |
 | Upload foto 401 | `DEVICE_TOKEN` firmware ≠ `.env` backend |
-| Foto tidak muncul | Cek `PUBLIC_BASE_URL` (mode lokal) atau bucket Storage (Supabase) |
-| Servo tidak gerak | V+ PCA9685 belum diberi 5V, GND tidak disatukan, atau alamat I2C bukan 0x40 |
+| Foto tidak muncul | Cek bucket Storage Supabase (harus publik) dan `SUPABASE_URL` |
+| Servo tidak gerak | V+ servo belum diberi 5V terpisah, GND servo & ESP32 belum disatukan, atau sinyal tidak di GPIO 13/14/23 |
 | Motor tidak berputar | `ENA`/`ENB` belum mendapat PWM, `IN1`–`IN4` tidak berubah, supply motor (+12V) belum diberi daya, GND logic vs motor belum disatukan, atau jumper ENA/ENB masih terpasang |
 | Satu motor berputar kebalik | Set `MOTOR_LEFT_INVERT` / `MOTOR_RIGHT_INVERT` ke `1`, atau tukar kabel `OUT` sisi tersebut |
 | Robot berputar saat maju | Salah satu motor terbalik; cek `MOTOR_LEFT_INVERT` / `MOTOR_RIGHT_INVERT` atau tukar kabel `OUT` |

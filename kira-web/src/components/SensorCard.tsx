@@ -12,7 +12,6 @@ import {
 import { API_URL } from "@/lib/robot-client";
 import { useRobot } from "@/context/RobotContext";
 import ProximityMeter from "@/components/ProximityMeter";
-import { DEMO_TELEMETRY } from "@/lib/demo";
 import type { RobotTelemetry } from "@/lib/types";
 
 const POLL_MS = 5000;
@@ -39,7 +38,11 @@ export default function SensorCard() {
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
-    if (!API_URL) return;
+    if (!API_URL) {
+      // Backend belum dikonfigurasi: tidak ada yang bisa di-poll.
+      setOffline(true);
+      return;
+    }
     let alive = true;
 
     const load = async () => {
@@ -70,9 +73,7 @@ export default function SensorCard() {
   }, []);
 
   // Saat terhubung, pakai telemetry live dari WebSocket (tiap ~2 detik).
-  const demo = !API_URL && !telemetry;
-  const data =
-    telemetry ?? polled ?? (demo ? DEMO_TELEMETRY : null);
+  const data = telemetry ?? polled;
 
   const soil = data?.soil ?? 0;
   const left = data?.motorLeft ?? data?.motor ?? 0;
@@ -113,9 +114,7 @@ export default function SensorCard() {
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
             data
-              ? demo
-                ? "border-earth/15 bg-earth/[0.05] text-mist/60"
-                : "border-olive/35 bg-olive/15 text-earth"
+              ? "border-olive/35 bg-olive/15 text-earth"
               : "border-mist/10 bg-mist/[0.04] text-mist/50"
           }`}
         >
@@ -123,13 +122,7 @@ export default function SensorCard() {
             className={`size-3.5 ${data ? "" : "opacity-40"}`}
             aria-hidden="true"
           />
-          {demo
-            ? "Contoh data"
-            : data
-              ? "Live"
-              : offline
-                ? "Menunggu robot"
-                : "Memuat..."}
+          {data ? "Live" : offline ? "Menunggu robot" : "Memuat..."}
         </span>
       </div>
 

@@ -129,6 +129,16 @@ alter table public.telemetry  enable row level security;
 alter table public.snapshots  enable row level security;
 alter table public.detections enable row level security;
 
+-- ------------------------------------------------- hak akses role backend
+-- Backend memakai service_role. Grant ini wajib ada; tanpa itu REST API
+-- mengembalikan 403 "permission denied for table ..." (kode 42501) meskipun
+-- service role key benar. Jalankan ulang blok ini kalau tabel dibuat manual.
+grant usage on schema public to service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+
 -- ---------------------------------------------------------- storage bucket
 insert into storage.buckets (id, name, public)
 values ('kira-snapshots', 'kira-snapshots', true)

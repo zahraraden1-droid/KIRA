@@ -91,7 +91,7 @@ export default function ProbeControl({
           Probe tanah
         </p>
         <span className="rounded-full border border-aqua/30 bg-aqua/10 px-2 py-0.5 font-mono text-[10px] font-bold text-aqua-light">
-          CH2 · {value}°
+          Servo 2 · {value}°
         </span>
       </div>
 

@@ -344,7 +344,7 @@ export default function PlantMonitorCard() {
 
         {snapshot && analysisState === "idle" && !API_URL && (
           <p className="mt-2 text-sm text-mist/45">
-            Analisis tersedia saat terhubung ke backend KIRA.
+            Alamat backend KIRA belum dikonfigurasi, analisis tidak tersedia.
           </p>
         )}
 
