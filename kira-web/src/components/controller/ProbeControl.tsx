@@ -17,6 +17,8 @@ interface Props {
   onChange: (angle: number) => void;
   /** Kirim sudut final ke robot (dipanggil saat tuas dilepas / tombol). */
   onCommit: (angle: number) => void;
+  /** Dipanggil saat user mulai menyeret tuas (untuk menahan sync telemetry). */
+  onDragStart?: () => void;
   disabled?: boolean;
 }
 
@@ -31,6 +33,7 @@ export default function ProbeControl({
   value,
   onChange,
   onCommit,
+  onDragStart,
   disabled = false,
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -119,6 +122,7 @@ export default function ProbeControl({
           tabIndex={disabled ? -1 : 0}
           onPointerDown={(e) => {
             if (disabled || e.button !== 0) return;
+            onDragStart?.();
             e.currentTarget.setPointerCapture(e.pointerId);
             draggingRef.current = true;
             setDragging(true);

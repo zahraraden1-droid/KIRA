@@ -9,18 +9,20 @@ import (
 )
 
 type Config struct {
-	Addr               string
-	CORSOrigins        []string
-	RobotPassword      string
-	DeviceToken        string
-	DeviceID           string
-	SessionTTL         time.Duration
-	DataDir            string
-	SupabaseURL        string
-	SupabaseServiceKey string
-	SupabaseBucket     string
-	PlantName          string
-	AIServiceURL       string
+	Addr                string
+	CORSOrigins         []string
+	RobotPassword       string
+	DeviceToken         string
+	DeviceID            string
+	SessionTTL          time.Duration
+	DataDir             string
+	CalibrationInterval time.Duration
+	CalibrationWindow   time.Duration
+	SupabaseURL         string
+	SupabaseServiceKey  string
+	SupabaseBucket      string
+	PlantName           string
+	AIServiceURL        string
 }
 
 // Load membaca konfigurasi dari .env / environment lalu memvalidasinya.
@@ -30,18 +32,20 @@ func Load() (Config, error) {
 	loadDotEnv(".env")
 
 	c := Config{
-		Addr:               env("ADDR", ":8080"),
-		CORSOrigins:        split(env("CORS_ORIGINS", "")),
-		RobotPassword:      env("ROBOT_PASSWORD", ""),
-		DeviceToken:        env("DEVICE_TOKEN", ""),
-		DeviceID:           env("DEVICE_ID", "kira-01"),
-		SessionTTL:         duration(env("SESSION_TTL", "12h"), 12*time.Hour),
-		DataDir:            env("DATA_DIR", "./data"),
-		SupabaseURL:        strings.TrimRight(env("SUPABASE_URL", ""), "/"),
-		SupabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY", ""),
-		SupabaseBucket:     env("SUPABASE_BUCKET", "kira-snapshots"),
-		PlantName:          env("PLANT_NAME", "Cabai (A1)"),
-		AIServiceURL:       normalizeURL(env("AI_SERVICE_URL", "")),
+		Addr:                env("ADDR", ":8080"),
+		CORSOrigins:         split(env("CORS_ORIGINS", "")),
+		RobotPassword:       env("ROBOT_PASSWORD", ""),
+		DeviceToken:         env("DEVICE_TOKEN", ""),
+		DeviceID:            env("DEVICE_ID", "kira-01"),
+		SessionTTL:          duration(env("SESSION_TTL", "12h"), 12*time.Hour),
+		DataDir:             env("DATA_DIR", "./data"),
+		CalibrationInterval: duration(env("CALIBRATION_INTERVAL", "30m"), 30*time.Minute),
+		CalibrationWindow:   duration(env("CALIBRATION_WINDOW", "15s"), 15*time.Second),
+		SupabaseURL:         strings.TrimRight(env("SUPABASE_URL", ""), "/"),
+		SupabaseServiceKey:  env("SUPABASE_SERVICE_ROLE_KEY", ""),
+		SupabaseBucket:      env("SUPABASE_BUCKET", "kira-snapshots"),
+		PlantName:           env("PLANT_NAME", "Cabai (A1)"),
+		AIServiceURL:        normalizeURL(env("AI_SERVICE_URL", "")),
 	}
 	return c, c.Validate()
 }

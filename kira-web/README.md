@@ -29,6 +29,7 @@ Password untuk masuk ke robot diatur di backend (`ROBOT_PASSWORD`, tanpa nilai b
 
 - **Beranda**: status koneksi, tombol Hubungkan robot (popup password), foto terakhir robot, dan kartu kondisi kebun (soil moisture, driver 2 motor L298N, status kamera) yang diperbarui tiap 5 detik.
 - **Controller** (terkunci sampai robot terhubung): tuas analog untuk maju/mundur dan belok kiri/kanan (pivot) dengan kecepatan proporsional yang posisinya terkunci (motor terus berjalan sampai tombol **Berhenti** ditekan; 2 motor L298N), kalibrasi tiga servo (servo 0 kamera tilt, servo 1 kamera pan, servo 2 probe tanah yang masing-masing dikontrol terpisah), servo probe tanah (angkat/turunkan), servo kamera (kiri/kanan), kontrol **Vision AI** (target + mulai/hentikan + foto & analisis sekarang), riwayat perintah.
+- **Kalibrasi** (terkunci sampai robot terhubung): log telemetry probe tanah otomatis tiap 30 menit. Setiap sesi menampilkan tanggal/jam WIB, raw dan persen kelembapan, perubahan terhadap sesi sebelumnya, rincian sampel, dan tombol **Unduh PDF**. **Jalankan sekarang** mengambil sesi tambahan tanpa menunggu jadwal.
 
 ## Struktur
 
@@ -37,7 +38,8 @@ src/
 ├─ app/
 │  ├─ layout.tsx              # font, Navbar, RobotProvider
 │  ├─ page.tsx                # Beranda
-│  └─ controller/page.tsx     # Controller (guard koneksi)
+│  ├─ controller/page.tsx     # Controller (guard koneksi)
+│  ├─ kalibrasi/page.tsx      # Log kalibrasi probe + unduh PDF
 ├─ components/
 │  ├─ Navbar.tsx
 │  ├─ ConnectionBadge.tsx

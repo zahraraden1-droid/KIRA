@@ -7,9 +7,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
+	"kira/server/internal/calibration"
 	"kira/server/internal/config"
 	"kira/server/internal/httpapi"
 	"kira/server/internal/model"
@@ -66,7 +68,27 @@ func main() {
 	go persistTelemetry(ctx, logger, st, telemetryCh)
 	go cleanupSessions(ctx, sessions)
 
-	api := httpapi.New(cfg, logger, hub, st, sessions)
+	cal, err := calibration.New(
+		filepath.Join(cfg.DataDir, "calibration"),
+		cfg.CalibrationInterval,
+		cfg.CalibrationWindow,
+		hub.LatestTelemetry,
+		hub.ControllerOnline,
+		logger,
+	)
+	if err != nil {
+		logger.Error("gagal menyiapkan log kalibrasi", "err", err)
+		os.Exit(1)
+	}
+	go cal.Run(ctx)
+	logger.Info("log kalibrasi aktif",
+		"dir", cal.Dir(),
+		"interval", cal.Interval(),
+		"window", cal.Window(),
+		"next", cal.NextRun().Format(time.RFC3339),
+	)
+
+	api := httpapi.New(cfg, logger, hub, st, sessions, cal)
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           api.Router(),

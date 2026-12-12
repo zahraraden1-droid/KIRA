@@ -190,19 +190,39 @@ func (h *Hub) unregister(c *Client) {
 
 	if isCurrent {
 		h.broadcast(map[string]any{
-			"type":         "device_status",
-			"deviceId":     deviceID,
-			"online":       false,
-			"deviceOnline": len(h.devices) > 0,
-			"lastSeen":     last.UTC(),
+			"type":             "device_status",
+			"deviceId":         deviceID,
+			"online":           false,
+			"deviceOnline":     len(h.devices) > 0,
+			"controllerOnline": h.controllerOnline(),
+			"lastSeen":         last.UTC(),
 		})
 	}
 	h.log.Info("ws client keluar", "role", c.role, "device", deviceID)
 }
 
+// controllerOnlineLocked melaporkan apakah ESP32 Dev (bukan CAM) terhubung.
+// Pemanggil wajib memegang h.mu.
+func (h *Hub) controllerOnlineLocked() bool {
+	for deviceID := range h.devices {
+		if !isCamKind(h.deviceInfo[deviceID].Kind) {
+			return true
+		}
+	}
+	return false
+}
+
+// controllerOnline versi aman dipanggil tanpa memegang lock.
+func (h *Hub) controllerOnline() bool {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return h.controllerOnlineLocked()
+}
+
 func (h *Hub) sendReady(c *Client) {
 	h.mu.RLock()
 	online := len(h.devices) > 0
+	controller := h.controllerOnlineLocked()
 	var latest model.Telemetry
 	hasLatest := h.hasLatest
 	if hasLatest {
@@ -227,9 +247,10 @@ func (h *Hub) sendReady(c *Client) {
 	h.mu.RUnlock()
 
 	msg := map[string]any{
-		"type":         "ready",
-		"serverTime":   time.Now().UTC(),
-		"deviceOnline": online,
+		"type":             "ready",
+		"serverTime":       time.Now().UTC(),
+		"deviceOnline":     online,
+		"controllerOnline": controller,
 	}
 	if deviceID != "" {
 		msg["deviceId"] = deviceID
@@ -241,6 +262,18 @@ func (h *Hub) sendReady(c *Client) {
 		msg["telemetry"] = latest
 	}
 	c.enqueue(msg)
+}
+
+// ControllerOnline melaporkan apakah ESP32 Dev (bukan CAM) sedang terhubung.
+func (h *Hub) ControllerOnline() bool {
+	return h.controllerOnline()
+}
+
+// LatestTelemetry mengembalikan telemetry terakhir yang diterima dari device.
+func (h *Hub) LatestTelemetry() (model.Telemetry, bool) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return h.latest, h.hasLatest
 }
 
 // Snapshot mengembalikan kondisi terakhir untuk REST /api/state.
@@ -403,12 +436,13 @@ func (h *Hub) bindDevice(c *Client, deviceID string, info model.Device) {
 	h.mu.Unlock()
 
 	h.broadcast(map[string]any{
-		"type":         "device_status",
-		"deviceId":     deviceID,
-		"online":       true,
-		"deviceOnline": true,
-		"lastSeen":     now.UTC(),
-		"info":         info,
+		"type":             "device_status",
+		"deviceId":         deviceID,
+		"online":           true,
+		"deviceOnline":     true,
+		"controllerOnline": h.controllerOnline(),
+		"lastSeen":         now.UTC(),
+		"info":             info,
 	})
 	if h.hooks.OnDevice != nil {
 		h.hooks.OnDevice(info)

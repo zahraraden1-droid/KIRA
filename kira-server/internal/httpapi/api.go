@@ -21,6 +21,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 
+	"kira/server/internal/calibration"
 	"kira/server/internal/config"
 	"kira/server/internal/model"
 	"kira/server/internal/session"
@@ -34,11 +35,12 @@ type API struct {
 	hub      *ws.Hub
 	store    store.Store
 	sessions *session.Store
+	cal      *calibration.Recorder
 	cam      *camFeed
 	mapping  *mappingStore
 }
 
-func New(cfg config.Config, log *slog.Logger, hub *ws.Hub, st store.Store, sessions *session.Store) *API {
+func New(cfg config.Config, log *slog.Logger, hub *ws.Hub, st store.Store, sessions *session.Store, cal *calibration.Recorder) *API {
 	mapping := newMappingStore(filepath.Join(cfg.DataDir, "mapping.json"))
 	if raw, _ := mapping.get(); len(raw) > 0 {
 		hub.SetMapping(raw)
@@ -49,6 +51,7 @@ func New(cfg config.Config, log *slog.Logger, hub *ws.Hub, st store.Store, sessi
 		hub:      hub,
 		store:    st,
 		sessions: sessions,
+		cal:      cal,
 		cam:      newCamFeed(),
 		mapping:  mapping,
 	}
@@ -95,6 +98,12 @@ func (a *API) Router() http.Handler {
 		r.Get("/api/cam/stream", a.camStream)
 		r.Get("/api/cam/latest.jpg", a.camLatest)
 		r.Get("/api/cam/state", a.camState)
+
+		// Log kalibrasi probe tanah (otomatis tiap 30 menit + PDF per sesi).
+		r.Get("/api/calibration/sessions", a.calibrationList)
+		r.Post("/api/calibration/run", a.calibrationRun)
+		r.Get("/api/calibration/sessions/{id}", a.calibrationGet)
+		r.Get("/api/calibration/sessions/{id}/pdf", a.calibrationPDF)
 	})
 
 	r.Group(func(r chi.Router) {

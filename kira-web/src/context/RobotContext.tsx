@@ -22,6 +22,12 @@ interface RobotContextValue {
   error: string | null;
   /** Telemetry live (diperbarui tiap ~2 detik saat terhubung). */
   telemetry: RobotTelemetry | null;
+  /**
+   * true bila ESP32 Dev (controller) terhubung. Bisa false walau kamera
+   * online; controller tidak bisa menggerakkan apa pun tanpa Dev.
+   * null = backend lama yang belum mengirim flag ini.
+   */
+  controllerOnline: boolean | null;
   connect: (password: string) => Promise<boolean>;
   disconnect: () => void;
   resetError: () => void;
@@ -34,6 +40,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<ConnectionStatus>("disconnected");
   const [error, setError] = useState<string | null>(null);
   const [telemetry, setTelemetry] = useState<RobotTelemetry | null>(null);
+  const [controllerOnline, setControllerOnline] = useState<boolean | null>(null);
   const statusRef = useRef<ConnectionStatus>("disconnected");
 
   const updateStatus = useCallback((next: ConnectionStatus) => {
@@ -45,10 +52,22 @@ export function RobotProvider({ children }: { children: ReactNode }) {
     robotClient.onClose(() => {
       updateStatus("disconnected");
       setTelemetry(null);
+      setControllerOnline(null);
     });
   }, [updateStatus]);
 
   useEffect(() => robotClient.onTelemetry(setTelemetry), []);
+
+  // Status "ESP32 Dev terhubung" dikirim server di pesan ready/device_status.
+  useEffect(
+    () =>
+      robotClient.onMessage((msg) => {
+        if (typeof msg.controllerOnline === "boolean") {
+          setControllerOnline(msg.controllerOnline);
+        }
+      }),
+    []
+  );
 
   const connect = useCallback(
     async (password: string) => {
@@ -71,6 +90,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
     robotClient.disconnect();
     updateStatus("disconnected");
     setTelemetry(null);
+    setControllerOnline(null);
   }, [updateStatus]);
 
   const resetError = useCallback(() => {
@@ -88,12 +108,22 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       status,
       error,
       telemetry,
+      controllerOnline,
       connect,
       disconnect,
       resetError,
       send,
     }),
-    [status, error, telemetry, connect, disconnect, resetError, send]
+    [
+      status,
+      error,
+      telemetry,
+      controllerOnline,
+      connect,
+      disconnect,
+      resetError,
+      send,
+    ]
   );
 
   return <RobotContext.Provider value={value}>{children}</RobotContext.Provider>;

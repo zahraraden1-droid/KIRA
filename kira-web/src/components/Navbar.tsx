@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera, Gamepad2, Home, Leaf, Lock } from "lucide-react";
+import { Camera, FlaskConical, Gamepad2, Home, Leaf, Lock } from "lucide-react";
 import { useRobot } from "@/context/RobotContext";
 import ConnectModal from "./ConnectModal";
 import ConnectionBadge from "./ConnectionBadge";
@@ -19,6 +19,7 @@ export default function Navbar() {
     { href: "/", label: "Beranda", icon: Home, locked: false },
     { href: "/controller", label: "Controller", icon: Gamepad2, locked },
     { href: "/camera", label: "Kamera", icon: Camera, locked },
+    { href: "/kalibrasi", label: "Kalibrasi", icon: FlaskConical, locked },
   ];
 
   return (
@@ -40,7 +41,7 @@ export default function Navbar() {
           {links.map(({ href, label, icon: Icon, locked: isLocked }) => {
             const active = pathname === href;
             const shared =
-              "flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all sm:flex-none";
+              "flex flex-1 items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[13px] font-semibold transition-all sm:gap-2 sm:px-4 sm:text-sm";
 
             if (isLocked) {
               return (
@@ -52,7 +53,7 @@ export default function Navbar() {
                   aria-label={`${label} terkunci. Hubungkan robot untuk membuka.`}
                   className={`${shared} border border-transparent text-mist/35 hover:border-rose/30 hover:bg-rose/10 hover:text-earth`}
                 >
-                  <Icon className="size-4" aria-hidden="true" />
+                  <Icon className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
                   {label}
                   <Lock className="size-3.5 opacity-80" aria-hidden="true" />
                 </button>
@@ -70,7 +71,7 @@ export default function Navbar() {
                     : "text-mist/60 hover:bg-earth/[0.06] hover:text-mist"
                 }`}
               >
-                <Icon className="size-4" aria-hidden="true" />
+                <Icon className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
                 {label}
               </Link>
             );

@@ -16,5 +16,8 @@ __pycache__/
 .ipynb_checkpoints/
 kira-ml-service/data/
 
+# Log kalibrasi & data runtime server (dibuat otomatis)
+kira-server/data/calibration/
+
 # Kaggle training kernel (local only)
 kaggle_kernel/

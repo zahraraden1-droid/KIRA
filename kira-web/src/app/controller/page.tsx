@@ -62,7 +62,7 @@ const clampAngle = (value: number) =>
   Math.min(180, Math.max(0, Math.round(value)));
 
 export default function ControllerPage() {
-  const { status, send, telemetry } = useRobot();
+  const { status, send, telemetry, controllerOnline } = useRobot();
   const [log, setLog] = useState<LogEntry[]>([]);
   const [target, setTarget] = useState("*");
   const [aiArmed, setAiArmed] = useState(false);
@@ -74,6 +74,13 @@ export default function ControllerPage() {
   const mappingInput = useRef<HTMLInputElement>(null);
   const modeAt = useRef(0);
   const servoAt = useRef(0);
+  const servoDragging = useRef(false);
+  const servoPending = useRef<{
+    index: 0 | 1 | 2;
+    angle: number;
+    at: number;
+  } | null>(null);
+  const [servoWarn, setServoWarn] = useState(false);
   const lastMoveDir = useRef<MoveDir | null>(null);
   const lastMoveLogAt = useRef(0);
   const connected = status === "connected";
@@ -144,11 +151,31 @@ export default function ControllerPage() {
     };
   }, [connected]);
 
-  // Sinkronkan sudut servo dari telemetry, kecuali sesaat setelah user
-  // menggeser slider supaya posisi tidak "berkedip".
+  // Sinkronkan sudut servo dari telemetry, kecuali saat user sedang
+  // menggeser slider (supaya thumb tidak "ditarik" balik ke nilai lama).
   useEffect(() => {
     if (!telemetry) return;
-    if (Date.now() - servoAt.current < 1500) return;
+
+    // Perintah servo dianggap gagal kalau robot tidak melaporkan sudut baru
+    // dalam beberapa detik (mis. ESP32 putus/reset atau servo tanpa daya).
+    const pending = servoPending.current;
+    if (pending) {
+      const actual = [telemetry.ch0, telemetry.ch1, telemetry.ch2][
+        pending.index
+      ];
+      if (Math.abs(actual - pending.angle) <= 2) {
+        servoPending.current = null;
+        setServoWarn(false);
+      } else if (Date.now() - pending.at > 4000) {
+        setServoWarn(true);
+      }
+    }
+
+    if (servoDragging.current) return;
+    // Tunggu lebih lama bila ada perintah servo yang belum dikonfirmasi,
+    // supaya slider tidak langsung "mental" balik sebelum robot sempat lapor.
+    const holdMs = servoPending.current ? 4000 : 1500;
+    if (Date.now() - servoAt.current < holdMs) return;
     setAngles([
       clampAngle(telemetry.ch0),
       clampAngle(telemetry.ch1),
@@ -255,10 +282,21 @@ export default function ControllerPage() {
     });
   }, []);
 
+  // Mulai interaksi: tahan sinkronisasi telemetry selama slider digeser.
+  const beginServoDrag = useCallback(() => {
+    servoAt.current = Date.now();
+    servoDragging.current = true;
+    servoPending.current = null;
+    setServoWarn(false);
+  }, []);
+
   const commitAngle = useCallback(
     (index: 0 | 1 | 2, value: number) => {
       servoAt.current = Date.now();
+      servoDragging.current = false;
       const next = clampAngle(value);
+      servoPending.current = { index, angle: next, at: Date.now() };
+      setServoWarn(false);
       if (index === 0) dispatch({ type: "servo", ch0: next });
       else if (index === 1) dispatch({ type: "servo", ch1: next });
       else dispatch({ type: "servo", ch2: next });
@@ -279,12 +317,17 @@ export default function ControllerPage() {
     return () => send({ type: "move", dir: "stop" });
   }, [send]);
 
-  // Controller hanya boleh dipakai saat robot terhubung.
-  if (!connected) {
+  // Controller hanya boleh dipakai saat robot terhubung. Koneksi dashboard
+  // saja tidak cukup: ESP32 Dev (bukan hanya kamera) harus online.
+  if (!connected || controllerOnline === false) {
     return (
       <RobotLock
         feature="controller"
-        description="Tuas gerak, servo, dan kontrol kamera hanya aktif setelah robot terhubung. Controller tetap terkunci agar tidak ada perintah yang dikirim dari sesi yang belum aman."
+        description={
+          connected
+            ? "ESP32 Dev (controller) terputus. Kamera mungkin masih online, tetapi tuas, servo, dan probe hanya bisa dikendalikan lewat ESP32 Dev. Nyalakan/periksa robot lalu hubungkan ulang."
+            : "Tuas gerak, servo, dan kontrol kamera hanya aktif setelah robot terhubung. Controller tetap terkunci agar tidak ada perintah yang dikirim dari sesi yang belum aman."
+        }
       />
     );
   }
@@ -450,6 +493,7 @@ export default function ControllerPage() {
                   value={angles[2]}
                   onChange={(angle) => setAngle(2, angle)}
                   onCommit={(angle) => commitAngle(2, angle)}
+                  onDragStart={beginServoDrag}
                   disabled={autoActive}
                 />
               </div>
@@ -475,9 +519,13 @@ export default function ControllerPage() {
                     value={angles[0]}
                     disabled={autoActive}
                     onChange={(e) => setAngle(0, Number(e.target.value))}
+                    onPointerDown={beginServoDrag}
                     onPointerUp={(e) =>
                       commitAngle(0, Number(e.currentTarget.value))
                     }
+                    onPointerCancel={() => {
+                      servoDragging.current = false;
+                    }}
                     onKeyUp={(e) => commitAngle(0, Number(e.currentTarget.value))}
                     style={rangeStyle(angles[0])}
                     className="mt-2 w-full cursor-pointer disabled:opacity-40"
@@ -528,9 +576,13 @@ export default function ControllerPage() {
                     value={angles[1]}
                     disabled={autoActive}
                     onChange={(e) => setAngle(1, Number(e.target.value))}
+                    onPointerDown={beginServoDrag}
                     onPointerUp={(e) =>
                       commitAngle(1, Number(e.currentTarget.value))
                     }
+                    onPointerCancel={() => {
+                      servoDragging.current = false;
+                    }}
                     onKeyUp={(e) => commitAngle(1, Number(e.currentTarget.value))}
                     style={rangeStyle(angles[1])}
                     className="mt-2 w-full cursor-pointer disabled:opacity-40"
@@ -564,6 +616,20 @@ export default function ControllerPage() {
                   </div>
                 </div>
               </div>
+
+              {servoWarn && (
+                <div className="mt-4 flex items-start gap-2 rounded-xl border border-alert/25 bg-alert/[0.08] px-3 py-2 text-[11px] leading-relaxed text-danger-text">
+                  <ShieldAlert
+                    className="mt-0.5 size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    Robot belum mengonfirmasi sudut servo baru, jadi slider
+                    kembali ke sudut terakhir yang dilaporkan. Periksa koneksi
+                    ESP32 Dev dan suplai 5V servo (harus terpisah dari ESP32).
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </section>

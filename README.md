@@ -111,6 +111,10 @@ curl http://localhost:8080/api/health
 | GET | `/api/cam/stream?token=` | sesi | MJPEG realtime untuk `<img src>` |
 | GET | `/api/cam/latest.jpg?token=` | sesi | satu frame terakhir |
 | GET | `/api/cam/state` | sesi | frame/fps + hasil AI + status CAM terakhir |
+| GET | `/api/calibration/sessions?limit=` | sesi | daftar sesi log kalibrasi probe (terbaru dulu) + jadwal berikutnya |
+| POST | `/api/calibration/run` | sesi | jalankan satu sesi sekarang (menunggu jendela sampling) |
+| GET | `/api/calibration/sessions/{id}` | sesi | satu sesi lengkap dengan sampel telemetry |
+| GET | `/api/calibration/sessions/{id}/pdf` | sesi | unduh laporan PDF sesi |
 
 Device mengirim token lewat header `X-Device-Token` (HTTP) atau query `?token=` (WebSocket, karena ESP32 tidak bisa set header dengan mudah).
 
@@ -490,7 +494,32 @@ Kalau muncul `401 Unauthorized api_key ... not authorized for serverless inferen
      Analisis hanya berjalan sekali per foto; tombol **Ulangi** memaksa analisis ulang.
    - Kalau tab belum terhubung ke WebSocket, kartu tetap memeriksa `/api/snapshots/latest`
      tiap 15 detik sebagai cadangan.
-8. Data sensor dikirim tiap 2 detik dan disimpan maksimal tiap 5 detik.
+8. Buka **Kalibrasi** untuk melihat log probe tanah: satu sesi otomatis tiap 30 menit,
+   lengkap dengan tanggal, jam WIB, nilai `soilRaw`, persen kelembapan, dan unduhan PDF.
+9. Data sensor dikirim tiap 2 detik dan disimpan maksimal tiap 5 detik.
+
+### Log kalibrasi probe tanah (otomatis)
+
+Fitur ini **tidak mengubah firmware dan tidak menggerakkan servo**. Backend hanya
+merekam telemetry sensor tanah yang sudah dikirim ESP32 Dev:
+
+1. Setiap `CALIBRATION_INTERVAL` (default `30m`, mengikuti batas jam bulat/tengah jam)
+   backend mengambil sampel telemetry selama `CALIBRATION_WINDOW` (default `15s`).
+2. Satu sesi berisi beberapa sampel, lalu dirangkum: raw rata-rata/min/max, persen
+   rata-rata, status kering, dan selisih persen terhadap sesi sebelumnya.
+3. Taruh probe di **tanah basah** lalu biarkan mengering. Halaman **Kalibrasi** menampilkan
+   urutan sesi sehingga penurunan kelembapan dari waktu ke waktu terlihat.
+4. Setiap sesi disimpan sebagai file di server:
+   `kira-server/data/calibration/YYYY/MM/DD/<id>.json` dan `<id>.log`.
+5. Klik **Unduh PDF** pada sesi (atau buka `/api/calibration/sessions/<id>/pdf`) untuk
+   laporan A4 berisi identitas sesi, ringkasan, dan tabel semua sampel.
+6. **Jalankan sekarang** membuat sesi tambahan tanpa menunggu jadwal; sesi otomatis
+   berikutnya tidak berubah.
+7. Jika ESP32 Dev sedang offline, sesi tetap dicatat dengan status `offline` agar celah
+   data terlihat. Folder `DATA_DIR` harus persisten (bukan disk sementara container).
+
+Kalibrasi dua titik (`SOIL_DRY_RAW`/`SOIL_WET_RAW`) tetap dilakukan manual lewat Serial
+Monitor seperti di bagian [7](#7-konfigurasi-firmware).
 
 ---
 
@@ -605,6 +634,7 @@ Status kamera (`camOnline`, `camArmed`, `camBusy`, `camTarget`) hanya ditulis ol
 | Upload foto 401 | `DEVICE_TOKEN` firmware ≠ `.env` backend |
 | Foto tidak muncul | Cek bucket Storage Supabase (harus publik) dan `SUPABASE_URL` |
 | Servo tidak gerak | V+ servo belum diberi 5V terpisah, GND servo & ESP32 belum disatukan, atau sinyal tidak di GPIO 13/14/23 |
+| Slider servo kembali ke sudut lama | Slider mengikuti telemetry robot. Kalau kembali disertai peringatan "belum mengonfirmasi", perintah tidak diterapkan ESP32 (Dev terputus/reset) atau servo membuat ESP32 brownout — pakai suplai 5V terpisah + kapasitor |
 | Motor tidak berputar | `ENA`/`ENB` belum mendapat PWM, `IN1`–`IN4` tidak berubah, supply motor (+12V) belum diberi daya, GND logic vs motor belum disatukan, atau jumper ENA/ENB masih terpasang |
 | Satu motor berputar kebalik | Set `MOTOR_LEFT_INVERT` / `MOTOR_RIGHT_INVERT` ke `1`, atau tukar kabel `OUT` sisi tersebut |
 | Robot berputar saat maju | Salah satu motor terbalik; cek `MOTOR_LEFT_INVERT` / `MOTOR_RIGHT_INVERT` atau tukar kabel `OUT` |
