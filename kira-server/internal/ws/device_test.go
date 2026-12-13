@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-// TestEnqueueDeviceChunksForRelay memastikan gateway radio menerima mapping
-// besar sebagai potongan RCH:<seq>:<last>:<base64> yang bisa disusun ulang.
-func TestEnqueueDeviceChunksForRelay(t *testing.T) {
-	c := &Client{relay: true, send: make(chan []byte, 64)}
+// TestEnqueueDeviceChunksBigMessage memastikan mapping besar dikirim sebagai
+// potongan RCH:<seq>:<last>:<base64> yang bisa disusun ulang oleh firmware.
+func TestEnqueueDeviceChunksBigMessage(t *testing.T) {
+	c := &Client{send: make(chan []byte, 64)}
 
 	data := make([]byte, 8000)
 	for i := range data {
@@ -49,23 +49,8 @@ func TestEnqueueDeviceChunksForRelay(t *testing.T) {
 	}
 }
 
-func TestEnqueueDeviceRawForNonRelay(t *testing.T) {
-	c := &Client{send: make(chan []byte, 4)}
-	data := bytes.Repeat([]byte("x"), relayChunkSize+10)
-	c.enqueueDevice(data)
-
-	select {
-	case msg := <-c.send:
-		if !bytes.Equal(msg, data) {
-			t.Fatal("device non-relay harus menerima pesan utuh")
-		}
-	default:
-		t.Fatal("tidak ada pesan")
-	}
-}
-
 func TestEnqueueDeviceSmallStaysRaw(t *testing.T) {
-	c := &Client{relay: true, send: make(chan []byte, 4)}
+	c := &Client{send: make(chan []byte, 4)}
 	data := []byte(`{"type":"servo","ch0":90}`)
 	c.enqueueDevice(data)
 
@@ -73,6 +58,21 @@ func TestEnqueueDeviceSmallStaysRaw(t *testing.T) {
 	case msg := <-c.send:
 		if !bytes.Equal(msg, data) {
 			t.Fatalf("pesan kecil berubah: %q", msg)
+		}
+	default:
+		t.Fatal("tidak ada pesan")
+	}
+}
+
+func TestEnqueueDeviceExactChunkStaysRaw(t *testing.T) {
+	c := &Client{send: make(chan []byte, 4)}
+	data := bytes.Repeat([]byte("x"), deviceChunkSize)
+	c.enqueueDevice(data)
+
+	select {
+	case msg := <-c.send:
+		if !bytes.Equal(msg, data) {
+			t.Fatal("pesan tepat satu potongan harus dikirim utuh")
 		}
 	default:
 		t.Fatal("tidak ada pesan")

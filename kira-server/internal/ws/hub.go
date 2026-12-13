@@ -52,11 +52,6 @@ type Hub struct {
 	hasLatest  bool
 	lastSeen   map[string]time.Time
 	deviceInfo map[string]model.Device
-	// deviceBoot menyimpan ID boot terakhir tiap device. Dipakai untuk
-	// membedakan heartbeat hello dari device yang baru reboot, supaya
-	// mapping tidak dikirim ulang tiap 5 detik tetapi tetap dikirim setelah
-	// robot restart (koneksi radio tetap terlihat hidup di sisi gateway).
-	deviceBoot map[string]string
 
 	// Status kamera dikelola terpisah supaya telemetry Dev tidak menimpanya.
 	camOnline bool
@@ -82,11 +77,6 @@ type Client struct {
 	role     Role
 	deviceID string
 
-	// relay menandai gateway radio yang meneruskan pesan ke robot. Pesan
-	// besar (mapping) dikirim per potongan agar tidak melewati batas baca
-	// WebSocket firmware gateway (15 KB).
-	relay bool
-
 	sendMu sync.Mutex
 	closed bool
 	send   chan []byte
@@ -101,7 +91,6 @@ func NewHub(log *slog.Logger, origins []string, hooks Hooks) *Hub {
 		devices:    make(map[string]*Client),
 		lastSeen:   make(map[string]time.Time),
 		deviceInfo: make(map[string]model.Device),
-		deviceBoot: make(map[string]string),
 	}
 	h.upgrader = websocket.Upgrader{
 		ReadBufferSize:  4096,
@@ -150,8 +139,7 @@ func (h *Hub) ServeDevice(w http.ResponseWriter, r *http.Request) {
 		h.log.Warn("ws device upgrade gagal", "err", err)
 		return
 	}
-	relay := strings.EqualFold(r.URL.Query().Get("relay"), "radio")
-	c := &Client{hub: h, conn: conn, role: RoleDevice, relay: relay, send: make(chan []byte, sendBuffer)}
+	c := &Client{hub: h, conn: conn, role: RoleDevice, send: make(chan []byte, sendBuffer)}
 	h.register(c)
 	go c.writePump()
 	c.readPump()
@@ -175,7 +163,6 @@ func (h *Hub) unregister(c *Client) {
 	if isCurrent {
 		delete(h.devices, deviceID)
 	}
-	delete(h.deviceBoot, deviceID)
 	last := h.lastSeen[deviceID]
 	info := h.deviceInfo[deviceID]
 	camGone := isCurrent && info.Kind == "esp32cam"
@@ -196,9 +183,7 @@ func (h *Hub) unregister(c *Client) {
 	h.mu.Unlock()
 
 	c.closeSend()
-	if c.conn != nil {
-		_ = c.conn.Close()
-	}
+	_ = c.conn.Close()
 
 	if camGone {
 		h.broadcast(map[string]any{"type": "telemetry", "telemetry": camState, "deviceOnline": len(h.devices) > 0})
@@ -215,39 +200,7 @@ func (h *Hub) unregister(c *Client) {
 			"lastSeen":         last.UTC(),
 		})
 	}
-	h.log.Info("client keluar", "role", c.role, "device", deviceID)
-}
-
-// unbindDevice melepas identitas device dari client tanpa menutup koneksi.
-// Dipakai gateway radio: saat link ke robot hilang, koneksi WebSocket gateway
-// tetap hidup supaya robot bisa dikenali lagi tanpa reconnect.
-func (h *Hub) unbindDevice(c *Client) {
-	h.mu.Lock()
-	id := c.deviceID
-	isCurrent := id != "" && h.devices[id] == c
-	var last time.Time
-	deviceOnline := false
-	controller := false
-	if isCurrent {
-		delete(h.devices, id)
-		c.deviceID = ""
-		last = h.lastSeen[id]
-		deviceOnline = len(h.devices) > 0
-		controller = h.controllerOnlineLocked()
-	}
-	h.mu.Unlock()
-	if !isCurrent {
-		return
-	}
-	h.broadcast(map[string]any{
-		"type":             "device_status",
-		"deviceId":         id,
-		"online":           false,
-		"deviceOnline":     deviceOnline,
-		"controllerOnline": controller,
-		"lastSeen":         last.UTC(),
-	})
-	h.log.Info("device terputus (gateway)", "id", id)
+	h.log.Info("ws client keluar", "role", c.role, "device", deviceID)
 }
 
 // controllerOnlineLocked melaporkan apakah ESP32 Dev (bukan CAM) terhubung.
@@ -455,7 +408,7 @@ func (h *Hub) sendToDevices(data []byte) int {
 	}
 	h.mu.RUnlock()
 	for _, d := range targets {
-		d.enqueueDevice(data)
+		d.enqueueRaw(data)
 	}
 	return len(targets)
 }
@@ -468,23 +421,6 @@ func (h *Hub) touch(c *Client) {
 	h.mu.Unlock()
 }
 
-// helloState menentukan apakah hello ini berasal dari device baru atau device
-// yang baru reboot. ID boot (kalau dikirim firmware) membedakan reboot dari
-// heartbeat biasa.
-func (h *Hub) helloState(c *Client, deviceID, boot string) bool {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	bound := deviceID != "" && c.deviceID == deviceID && h.devices[deviceID] == c
-	if deviceID == "" {
-		return !bound
-	}
-	if boot != "" && h.deviceBoot[deviceID] != boot {
-		h.deviceBoot[deviceID] = boot
-		return true // device baru atau baru reboot
-	}
-	return !bound
-}
-
 func (h *Hub) bindDevice(c *Client, deviceID string, info model.Device) {
 	deviceID = sanitizeID(deviceID)
 	if deviceID == "" {
@@ -495,11 +431,6 @@ func (h *Hub) bindDevice(c *Client, deviceID string, info model.Device) {
 	info.LastSeen = now
 
 	h.mu.Lock()
-	if _, ok := h.clients[c]; !ok {
-		// Client sudah dilepas (mis. radio putus) saat hello diproses.
-		h.mu.Unlock()
-		return
-	}
 	c.deviceID = deviceID
 	h.devices[deviceID] = c
 	h.lastSeen[deviceID] = now
@@ -587,28 +518,21 @@ func (h *Hub) handleDevice(c *Client, data []byte, typ string) {
 			Kind     string `json:"kind"`
 			Firmware string `json:"firmware"`
 			IP       string `json:"ip"`
-			Boot     string `json:"boot"`
 		}
 		_ = json.Unmarshal(data, &hello)
-		devID := sanitizeID(hello.DeviceID)
-		fresh := h.helloState(c, devID, hello.Boot)
-		if fresh {
-			h.bindDevice(c, hello.DeviceID, model.Device{
-				Name:     hello.Name,
-				Kind:     hello.Kind,
-				Firmware: hello.Firmware,
-				IP:       hello.IP,
-			})
-		}
+		h.bindDevice(c, hello.DeviceID, model.Device{
+			Name:     hello.Name,
+			Kind:     hello.Kind,
+			Firmware: hello.Firmware,
+			IP:       hello.IP,
+		})
 		c.enqueue(map[string]any{
 			"type":       "hello_ack",
-			"deviceId":   devID,
+			"deviceId":   sanitizeID(hello.DeviceID),
 			"serverTime": time.Now().UTC(),
 		})
-		// Mapping hanya dikirim saat device baru terikat. Firmware radio
-		// mengirim hello berkala sebagai heartbeat; jangan kirim ulang
-		// mapping 32 KB setiap kali hello.
-		if fresh && !isCamKind(hello.Kind) {
+		// CAM tidak memakai mapping dan frame-nya bisa besar; cukup controller.
+		if !isCamKind(hello.Kind) {
 			if msg, ok := h.mappingMessage(); ok {
 				c.enqueueDevice(msg)
 			}
@@ -723,20 +647,6 @@ func (h *Hub) handleDevice(c *Client, data []byte, typ string) {
 		}
 		h.broadcast(map[string]any{"type": "cam_log", "msg": m.Msg, "ts": time.Now().UnixMilli()})
 
-	case "radio_link":
-		// Gateway radio memberi tahu bahwa robot tidak lagi terdengar.
-		// Koneksi gateway tetap dibuka; robot akan terikat lagi saat
-		// mengirim hello berikutnya.
-		var s struct {
-			RobotOnline *bool `json:"robotOnline"`
-		}
-		if err := json.Unmarshal(data, &s); err != nil {
-			return
-		}
-		if s.RobotOnline != nil && !*s.RobotOnline {
-			h.unbindDevice(c)
-		}
-
 	case "ack", "pong":
 		// keep-alive / konfirmasi, tidak perlu diteruskan
 
@@ -817,21 +727,22 @@ func (c *Client) enqueueRaw(b []byte) {
 	}
 }
 
-// relayChunkSize adalah ukuran data mentah per potongan. Base64 membuatnya
-// ~4 KB, jauh di bawah batas baca WebSocket firmware gateway (15 KB).
-const relayChunkSize = 3072
+// deviceChunkSize adalah ukuran data mentah per potongan. Setelah base64
+// ukurannya ~4 KB, jauh di bawah batas baca WebSocket firmware ESP32 (15 KB).
+const deviceChunkSize = 3072
 
-// enqueueDevice mengirim pesan ke device. Gateway radio menerima pesan besar
-// (mapping) sebagai potongan "RCH:<seq>:<last>:<base64>" yang disusun ulang
-// oleh firmware sebelum dikirim ke robot.
+// enqueueDevice mengirim pesan ke device. Pesan besar (mapping hingga 32 KB)
+// dipecah menjadi potongan "RCH:<seq>:<last>:<base64>" karena library
+// WebSockets ESP32 memutus koneksi bila menerima satu frame > 15 KB.
+// Firmware menyusun ulang potongan sebelum memproses perintah.
 func (c *Client) enqueueDevice(data []byte) {
-	if !c.relay || len(data) <= relayChunkSize {
+	if len(data) <= deviceChunkSize {
 		c.enqueueRaw(data)
 		return
 	}
 	seq := 0
 	for off := 0; off < len(data); seq++ {
-		end := off + relayChunkSize
+		end := off + deviceChunkSize
 		if end > len(data) {
 			end = len(data)
 		}
