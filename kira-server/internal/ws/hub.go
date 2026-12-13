@@ -1,9 +1,11 @@
 package ws
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -80,25 +82,14 @@ type Client struct {
 	role     Role
 	deviceID string
 
-	// radio dikelola oleh transport NRF24 (bukan WebSocket). Bila terisi,
-	// writePump memakai jalur ini sebagai ganti c.conn.
-	radio func([]byte) error
+	// relay menandai gateway radio yang meneruskan pesan ke robot. Pesan
+	// besar (mapping) dikirim per potongan agar tidak melewati batas baca
+	// WebSocket firmware gateway (15 KB).
+	relay bool
 
 	sendMu sync.Mutex
 	closed bool
 	send   chan []byte
-}
-
-// IsRadio melaporkan apakah client ini terhubung lewat gateway radio.
-func (c *Client) IsRadio() bool {
-	return c.radio != nil
-}
-
-// Closed melaporkan apakah kanal kirim client sudah ditutup.
-func (c *Client) Closed() bool {
-	c.sendMu.Lock()
-	defer c.sendMu.Unlock()
-	return c.closed
 }
 
 func NewHub(log *slog.Logger, origins []string, hooks Hooks) *Hub {
@@ -159,42 +150,11 @@ func (h *Hub) ServeDevice(w http.ResponseWriter, r *http.Request) {
 		h.log.Warn("ws device upgrade gagal", "err", err)
 		return
 	}
-	c := &Client{hub: h, conn: conn, role: RoleDevice, send: make(chan []byte, sendBuffer)}
+	relay := strings.EqualFold(r.URL.Query().Get("relay"), "radio")
+	c := &Client{hub: h, conn: conn, role: RoleDevice, relay: relay, send: make(chan []byte, sendBuffer)}
 	h.register(c)
 	go c.writePump()
 	c.readPump()
-}
-
-// AttachRadio mendaftarkan device virtual yang bicara lewat gateway NRF24.
-// Pesan dari robot disuntikkan lewat FeedRadio; perintah dari dashboard
-// dikirim lewat fungsi send (frame serial ke gateway).
-func (h *Hub) AttachRadio(send func([]byte) error) *Client {
-	c := &Client{
-		hub:   h,
-		role:  RoleDevice,
-		radio: send,
-		send:  make(chan []byte, sendBuffer),
-	}
-	h.register(c)
-	go c.writePump()
-	return c
-}
-
-// FeedRadio meneruskan satu pesan JSON utuh dari robot ke hub, seolah-olah
-// pesan itu datang dari koneksi WebSocket.
-func (h *Hub) FeedRadio(c *Client, data []byte) {
-	if c == nil {
-		return
-	}
-	h.handleMessage(c, data)
-}
-
-// DetachRadio memutus device virtual radio dan menyiarkan status offline.
-func (h *Hub) DetachRadio(c *Client) {
-	if c == nil {
-		return
-	}
-	h.unregister(c)
 }
 
 func (h *Hub) register(c *Client) {
@@ -215,9 +175,7 @@ func (h *Hub) unregister(c *Client) {
 	if isCurrent {
 		delete(h.devices, deviceID)
 	}
-	if !c.IsRadio() {
-		delete(h.deviceBoot, deviceID)
-	}
+	delete(h.deviceBoot, deviceID)
 	last := h.lastSeen[deviceID]
 	info := h.deviceInfo[deviceID]
 	camGone := isCurrent && info.Kind == "esp32cam"
@@ -257,7 +215,39 @@ func (h *Hub) unregister(c *Client) {
 			"lastSeen":         last.UTC(),
 		})
 	}
-	h.log.Info("client keluar", "role", c.role, "device", deviceID, "radio", c.radio != nil)
+	h.log.Info("client keluar", "role", c.role, "device", deviceID)
+}
+
+// unbindDevice melepas identitas device dari client tanpa menutup koneksi.
+// Dipakai gateway radio: saat link ke robot hilang, koneksi WebSocket gateway
+// tetap hidup supaya robot bisa dikenali lagi tanpa reconnect.
+func (h *Hub) unbindDevice(c *Client) {
+	h.mu.Lock()
+	id := c.deviceID
+	isCurrent := id != "" && h.devices[id] == c
+	var last time.Time
+	deviceOnline := false
+	controller := false
+	if isCurrent {
+		delete(h.devices, id)
+		c.deviceID = ""
+		last = h.lastSeen[id]
+		deviceOnline = len(h.devices) > 0
+		controller = h.controllerOnlineLocked()
+	}
+	h.mu.Unlock()
+	if !isCurrent {
+		return
+	}
+	h.broadcast(map[string]any{
+		"type":             "device_status",
+		"deviceId":         id,
+		"online":           false,
+		"deviceOnline":     deviceOnline,
+		"controllerOnline": controller,
+		"lastSeen":         last.UTC(),
+	})
+	h.log.Info("device terputus (gateway)", "id", id)
 }
 
 // controllerOnlineLocked melaporkan apakah ESP32 Dev (bukan CAM) terhubung.
@@ -452,7 +442,7 @@ func (h *Hub) sendToControllers(data []byte) int {
 	}
 	h.mu.RUnlock()
 	for _, c := range targets {
-		c.enqueueRaw(data)
+		c.enqueueDevice(data)
 	}
 	return len(targets)
 }
@@ -465,7 +455,7 @@ func (h *Hub) sendToDevices(data []byte) int {
 	}
 	h.mu.RUnlock()
 	for _, d := range targets {
-		d.enqueueRaw(data)
+		d.enqueueDevice(data)
 	}
 	return len(targets)
 }
@@ -620,13 +610,13 @@ func (h *Hub) handleDevice(c *Client, data []byte, typ string) {
 		// mapping 32 KB setiap kali hello.
 		if fresh && !isCamKind(hello.Kind) {
 			if msg, ok := h.mappingMessage(); ok {
-				c.enqueueRaw(msg)
+				c.enqueueDevice(msg)
 			}
 		}
 
 	case "mapping_get":
 		if msg, ok := h.mappingMessage(); ok {
-			c.enqueueRaw(msg)
+			c.enqueueDevice(msg)
 		}
 
 	case "telemetry":
@@ -733,6 +723,20 @@ func (h *Hub) handleDevice(c *Client, data []byte, typ string) {
 		}
 		h.broadcast(map[string]any{"type": "cam_log", "msg": m.Msg, "ts": time.Now().UnixMilli()})
 
+	case "radio_link":
+		// Gateway radio memberi tahu bahwa robot tidak lagi terdengar.
+		// Koneksi gateway tetap dibuka; robot akan terikat lagi saat
+		// mengirim hello berikutnya.
+		var s struct {
+			RobotOnline *bool `json:"robotOnline"`
+		}
+		if err := json.Unmarshal(data, &s); err != nil {
+			return
+		}
+		if s.RobotOnline != nil && !*s.RobotOnline {
+			h.unbindDevice(c)
+		}
+
 	case "ack", "pong":
 		// keep-alive / konfirmasi, tidak perlu diteruskan
 
@@ -766,19 +770,6 @@ func (c *Client) readPump() {
 }
 
 func (c *Client) writePump() {
-	if c.radio != nil {
-		// Device radio: tidak ada ping/pong WebSocket. Setiap pesan dikirim
-		// sebagai satu frame utuh ke gateway.
-		for msg := range c.send {
-			if err := c.radio(msg); err != nil {
-				c.hub.log.Warn("radio kirim gagal", "device", c.deviceID, "err", err)
-				c.hub.unregister(c)
-				return
-			}
-		}
-		return
-	}
-
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
@@ -823,6 +814,35 @@ func (c *Client) enqueueRaw(b []byte) {
 	case c.send <- b:
 	default:
 		// klien lambat: buang pesan daripada memblokir hub
+	}
+}
+
+// relayChunkSize adalah ukuran data mentah per potongan. Base64 membuatnya
+// ~4 KB, jauh di bawah batas baca WebSocket firmware gateway (15 KB).
+const relayChunkSize = 3072
+
+// enqueueDevice mengirim pesan ke device. Gateway radio menerima pesan besar
+// (mapping) sebagai potongan "RCH:<seq>:<last>:<base64>" yang disusun ulang
+// oleh firmware sebelum dikirim ke robot.
+func (c *Client) enqueueDevice(data []byte) {
+	if !c.relay || len(data) <= relayChunkSize {
+		c.enqueueRaw(data)
+		return
+	}
+	seq := 0
+	for off := 0; off < len(data); seq++ {
+		end := off + relayChunkSize
+		if end > len(data) {
+			end = len(data)
+		}
+		last := 0
+		if end == len(data) {
+			last = 1
+		}
+		msg := "RCH:" + strconv.Itoa(seq) + ":" + strconv.Itoa(last) + ":" +
+			base64.StdEncoding.EncodeToString(data[off:end])
+		c.enqueueRaw([]byte(msg))
+		off = end
 	}
 }
 

@@ -7,6 +7,8 @@ ESP32CAMVision/*.ino.cpp
 ESP32CAMVision/*.ino
 !ESP32CAMVision/ESP32CAMVision.ino
 ESP32DevController/*.ino
+# Gateway: .ino aman di-commit, kredensial WiFi/token disimpan terpisah.
+ESP32RadioGateway/secrets.h
 
 # File environment berisi kredensial.
 kira-ml-service/.env

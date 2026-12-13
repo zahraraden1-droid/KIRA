@@ -5,7 +5,7 @@ Sistem pemantauan tanaman dan kendali robot:
 - **Website** (Next.js + TypeScript) untuk melihat foto/sensor dan mengirim perintah.
 - **Backend** (Go + chi) sebagai satu-satunya WebSocket hub, penyimpan riwayat, dan jembatan ke Supabase.
 - **ESP32 Dev** menggerakkan 3 servo langsung dari PWM ESP32 (GPIO 13 kamera naik/turun, GPIO 14 kamera kiri/kanan, GPIO 23 probe tanah), 2 motor lewat modul driver **L298N**, membaca soil moisture + ultrasonik depan & belakang, lalu mengirim telemetry **lewat radio NRF24L01** (tanpa WiFi).
-- **Gateway radio** (ESP32 + NRF24L01, dihubungkan USB ke server) menjembatani backend Go dengan ESP32 Dev. Modul ini **bukan LoRa**: jangkauannya puluhan meter (line of sight), bukan kilometer.
+- **Gateway radio** (ESP32 + NRF24L01) terhubung ke backend lewat **WiFi/WebSocket** seperti device biasa, lalu meneruskan perintah/telemetry ke ESP32 Dev lewat radio. Modul ini **bukan LoRa**: jangkauannya puluhan meter (line of sight), bukan kilometer.
 - **ESP32 Dev punya 2 mode**: **manual** (tuas website) dan **otomatis** (mengikuti file mapping + ultrasonik depan; probe turun otomatis saat pot terdeteksi ultrasonik belakang).
 - **ESP32-CAM** memakai Roboflow **hanya untuk deteksi objek**; foto disimpan saat objek terdeteksi (atau capture manual), lalu penyakit diprediksi model ML KIRA. CAM ikut menerima status mode dari backend.
 
@@ -20,10 +20,10 @@ Sistem pemantauan tanaman dan kendali robot:
                     ┌──────────────▼───────────────┐
                     │  kira-server (Go :8080)      │
                     │  • /ws/dashboard             │
-                    │  • /ws/device (CAM)          │
-                    │  • jembatan serial radio     │
+                    │  • /ws/device (CAM+gateway)  │
+                    │  • simpan telemetry/foto     │
                     └───┬──────────────────┬───────┘
-              USB serial│                  │ws://…/ws/device
+          ws://…/ws/device│                  │ws://…/ws/device
                     ┌───▼──────────┐  ┌────▼─────────┐
                     │ ESP32 Radio  │  │ ESP32-CAM    │
                     │ Gateway      │  │ kamera+AI    │
@@ -41,7 +41,7 @@ Sistem pemantauan tanaman dan kendali robot:
                     └───────────────────┘
 ```
 
-ESP32 Dev **tidak memakai WiFi**: semua perintah/telemetry lewat radio ke gateway, lalu gateway meneruskannya ke backend melalui USB serial. ESP32-CAM tetap memakai WiFi/WebSocket karena video butuh bandwidth besar. Perintah dari browser disiarkan ke device yang relevan (`move/probe/camera/servo` oleh Dev, `ai/capture` oleh CAM).
+ESP32 Dev **tidak memakai WiFi**: semua perintah/telemetry lewat radio ke gateway. Gateway sendiri terhubung ke backend lewat WiFi/WebSocket (`/ws/device?relay=radio`), jadi tidak perlu kabel USB. ESP32-CAM tetap memakai WiFi/WebSocket karena video butuh bandwidth besar. Perintah dari browser disiarkan ke device yang relevan (`move/probe/camera/servo` oleh Dev, `ai/capture` oleh CAM).
 
 ---
 
@@ -56,7 +56,7 @@ kira-server/                 -> backend Go + chi
   internal/store/               -> Supabase (Postgres + Storage)
   supabase/schema.sql           -> skema database + bucket
 ESP32DevController/…​.ino        -> firmware ESP32 Dev (radio NRF24)
-ESP32RadioGateway/…​.ino         -> firmware gateway NRF24 <-> USB serial
+ESP32RadioGateway/…​.ino         -> firmware gateway NRF24 <-> WebSocket
 ESP32CAMVision/…​.ino            -> firmware ESP32-CAM (WiFi)
 README.md
 ```
@@ -89,16 +89,8 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...
 
 `ROBOT_PASSWORD` dan `DEVICE_TOKEN` ditolak jika kosong, kurang dari 8 karakter, sama satu sama lain, atau memakai nilai contoh (`kira123`, `change-me-device-token`, dst.). Buat nilai acak, misalnya `openssl rand -hex 16`.
 
-Kalau robot Dev dikendalikan lewat radio NRF24 (firmware 2.0.0), tambahkan:
-
-```dotenv
-RADIO_ENABLED=true
-RADIO_PORT=/dev/ttyUSB0     # Windows: COM5
-RADIO_BAUD=921600
-```
-
-Biarkan `RADIO_ENABLED=false` bila masih memakai firmware Dev lama yang
-tersambung WiFi/WebSocket.
+Gateway radio tidak butuh variabel `.env` tambahan. Gateway memakai
+`DEVICE_TOKEN` yang sama untuk membuka `/ws/device?relay=radio`.
 
 Uji cepat:
 
@@ -122,7 +114,7 @@ curl http://localhost:8080/api/health
 | POST | `/api/snapshots` | device | upload JPEG/PNG (raw atau multipart) |
 | POST | `/api/detections` | device | catat deteksi tanpa foto |
 | GET | `/ws/dashboard?token=` | sesi | WebSocket browser |
-| GET | `/ws/device?token=` | device | WebSocket ESP32-CAM (Dev memakai radio) |
+| GET | `/ws/device?token=` | device | WebSocket ESP32-CAM + gateway radio |
 | GET | `/api/mapping` | sesi | file mapping aktif + metadata (204 bila belum ada) |
 | POST | `/api/mapping` | sesi | unggah/ganti SATU file mapping JSON (multipart field `file`) |
 | DELETE | `/api/mapping` | sesi | hapus mapping aktif |
@@ -222,7 +214,7 @@ Arduino IDE → **Tools → Manage Libraries**:
 |---|---|---|
 | **ArduinoJson** | **7.x** | parsing JSON |
 | **RF24** (TMRh20) | 1.6.x | radio NRF24L01 di Dev + gateway |
-| **WebSockets** (Markus Sattler / Links2004) | 2.4.1+ | hanya ESP32-CAM (WiFi) |
+| **WebSockets** (Markus Sattler / Links2004) | 2.4.1+ | ESP32-CAM + gateway radio (WiFi) |
 
 Board package: **esp32 by Espressif** (2.0.14+ atau 3.x). `esp32-camera` sudah termasuk.
 
@@ -428,12 +420,12 @@ bersifat **open-loop berbasis waktu**; ultrasonik depan tetap punya hak veto
 untuk menghentikan dan menghindar. Tanpa mapping, mode otomatis berjalan
 patroli maju dan menghindar sendiri.
 
-Board: **ESP32 Dev Module** (Partition Scheme: **Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)** atau skema lain yang mendukung OTA).
+Board: **ESP32 Dev Module** (Partition Scheme: **Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)**).
 
 ### Gateway radio (`ESP32RadioGateway.ino`)
 
-Gateway adalah ESP32 kedua yang dihubungkan ke server lewat USB. Upload dengan
-Board **ESP32 Dev Module**; tidak ada kredensial WiFi di sketch ini.
+Gateway adalah ESP32 kedua yang terhubung ke server lewat **WiFi/WebSocket**.
+Tidak perlu kabel USB; cukup beri daya. Upload dengan Board **ESP32 Dev Module**.
 
 | NRF24L01 | ESP32 Gateway |
 |---|---|
@@ -446,16 +438,36 @@ Board **ESP32 Dev Module**; tidak ada kredensial WiFi di sketch ini.
 | MISO | **GPIO 19** |
 | IRQ | — |
 
-Aktifkan di `.env` backend, lalu jalankan ulang server:
+Kredensial WiFi dan token disimpan di `ESP32RadioGateway/secrets.h`
+(file ini **tidak** di-commit). Salin contohnya:
 
-```dotenv
-RADIO_ENABLED=true
-RADIO_PORT=/dev/ttyUSB0     # Windows: COM5
-RADIO_BAUD=921600
+```bash
+cd ESP32RadioGateway
+cp secrets.example.h secrets.h
 ```
 
-Saat gateway terhubung, log backend menampilkan
-`gateway radio terhubung`. Kalau robot hidup, muncul `device terhubung` dan
+```cpp
+#define WIFI_SSID    "KIRA"
+#define WIFI_PASS    "GANTI_PASSWORD_WIFI"
+#define BACKEND_HOST "192.168.1.10"   // IP laptop/server backend
+#define BACKEND_PORT 8080
+#define DEVICE_TOKEN "ISI_SAMA_DENGAN_DEVICE_TOKEN_BACKEND"
+```
+
+Cara kerja:
+
+- Gateway membuka WebSocket `/ws/device?relay=radio` memakai `DEVICE_TOKEN`.
+- Pesan dari robot diteruskan **apa adanya** ke hub, termasuk `hello`; backend
+  mengenali robot sebagai device `kira-01-dev`.
+- Perintah dashboard diteruskan apa adanya ke robot lewat radio.
+- Mapping 32 KB dikirim server dalam potongan kecil (`RCH:…`) lalu disusun
+  ulang oleh gateway sebelum dikirim ke radio, karena library WebSocket ESP32
+  membatasi satu frame 15 KB.
+- Kalau robot tidak terdengar 12 detik, gateway mengirim `radio_link` sehingga
+  dashboard menampilkan robot offline tanpa harus memutus WiFi.
+
+Saat gateway terhubung, Serial Monitor 115200 menampilkan `[WS] server
+terhubung`. Kalau robot hidup, log backend menulis `device terhubung` dan
 halaman Controller menampilkan telemetry seperti biasa. Robot mengirim `hello`
 tiap 5 detik, jadi server yang baru dijalankan ulang akan menemukannya otomatis.
 
@@ -559,7 +571,7 @@ Kalau muncul `401 Unauthorized api_key ... not authorized for serverless inferen
 ## 9. Alur pemakaian
 
 1. Jalankan backend dan frontend.
-2. Hubungkan gateway radio ke USB server, aktifkan `RADIO_ENABLED`, lalu nyalakan ESP32 Dev. Serial Monitor menampilkan `Siap. Menunggu gateway radio...` dan telemetry mulai masuk ke website.
+2. Nyalakan gateway radio (WiFi ke jaringan yang sama dengan server), lalu nyalakan ESP32 Dev. Serial Monitor Dev menampilkan `Siap. Menunggu gateway radio...` dan telemetry mulai masuk ke website.
 3. Nyalakan ESP32-CAM → konek ke backend yang sama.
 4. Buka website → **Hubungkan robot** → masukkan password.
 5. Beranda menampilkan foto terakhir + kondisi kebun (soil moisture, status driver motor L298N, status kamera).
@@ -614,8 +626,9 @@ Monitor seperti di bagian [7](#7-konfigurasi-firmware).
 ## 10. Protokol WebSocket
 
 > ESP32 Dev (firmware 2.0.0) memakai pesan JSON yang sama, tetapi dikirim lewat
-> radio NRF24 ke gateway lalu dibungkus frame biner di serial USB. Backend
-> memperlakukannya seperti device WebSocket, jadi format di bawah tetap berlaku.
+> radio NRF24 ke gateway, lalu gateway meneruskannya ke WebSocket backend.
+> Backend memperlakukannya seperti device WebSocket, jadi format di bawah tetap
+> berlaku.
 
 ### Dashboard (browser) → server
 
@@ -719,10 +732,11 @@ Status kamera (`camOnline`, `camArmed`, `camBusy`, `camTarget`) hanya ditulis ol
 |---|---|
 | Website: "Server aktif, tapi robot belum terhubung" | ESP32 belum konek. Untuk Dev: gateway radio belum terhubung / robot mati. Untuk CAM: `BACKEND_HOST` atau token beda |
 | `[WS] backend terputus` berulang (CAM) | Backend tidak jalan / firewall memblokir port 8080 / salah IP |
-| Log backend: `gateway radio belum bisa dibuka` | `RADIO_PORT` salah, kabel USB gateway lepas, atau pengguna tidak punya izin (`dialout` di Linux) |
-| Log backend: `gateway radio terhubung` tapi device tidak muncul | Robot belum hidup, channel/alamat radio beda, atau kabel SPI/CE/CSN salah |
+| Gateway Serial: `[WIFI] belum tersambung` | SSID/password di `secrets.h` salah atau gateway di luar jangkauan WiFi |
+| Gateway Serial: `[WS] server terputus` berulang | `BACKEND_HOST`/port salah, token beda, atau firewall server memblokir port 8080 |
+| Log backend: `device terhubung` tapi lalu `device terputus (gateway)` | Robot tidak terdengar 12 detik: cek daya robot, channel/alamat radio, atau kabel SPI/CE/CSN |
 | Dev Serial: `[RADIO] NRF24 tidak terdeteksi` | Modul tidak dapat daya 3.3 V, MISO/SCK/MOSI tertukar, atau CSN/CE salah pin |
-| Telemetry putus-putus / servo lambat | Daya NRF24 kurang (tambahkan kapasitor), jarak terlalu jauh, atau `RADIO_PA_LEVEL` terlalu tinggi untuk catu USB — coba `RF24_PA_LOW` |
+| Telemetry putus-putus / servo lambat | Daya NRF24 kurang (tambahkan kapasitor), jarak terlalu jauh, atau `RADIO_PA_LEVEL` terlalu tinggi — coba `RF24_PA_LOW` |
 | Robot berhenti sendiri saat radio putus | Fitur keamanan: 2 telemetry gagal berturut-turut memicu stop motor & keluar dari mode auto |
 | `ws device upgrade gagal ... request origin not allowed` | Versi backend lama. Build/restart backend terbaru; endpoint device sekarang tidak memakai pengecekan Origin browser |
 | `/api/telemetry/latest` 502 + log `PGRST205` | Tabel Supabase belum dibuat. Jalankan `kira-server/supabase/schema.sql` di SQL Editor |
