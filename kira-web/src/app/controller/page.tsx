@@ -63,8 +63,15 @@ const clampAngle = (value: number) =>
   Math.min(180, Math.max(0, Math.round(value)));
 
 export default function ControllerPage() {
-  const { status, send, telemetry, controllerOnline, notice, clearNotice } =
-    useRobot();
+  const {
+    status,
+    send,
+    telemetry,
+    controllerOnline,
+    deviceOnline,
+    notice,
+    clearNotice,
+  } = useRobot();
   const [log, setLog] = useState<LogEntry[]>([]);
   const [target, setTarget] = useState("*");
   const [aiArmed, setAiArmed] = useState(false);
@@ -87,6 +94,11 @@ export default function ControllerPage() {
   const lastMoveLogAt = useRef(0);
   const connected = status === "connected";
   const autoActive = mode === "auto";
+  // ESP32 Dev mengendalikan motor, servo, probe, dan mode. Saat hanya CAM yang
+  // online, halaman tetap terbuka untuk menyalakan relay, tetapi kontrol Dev
+  // dinonaktifkan sampai controllerOnline menjadi true.
+  const devOnline = controllerOnline !== false;
+  const controlsDisabled = autoActive || !devOnline;
 
   // Status relay daya robot (dilaporkan ESP32-CAM; controller mati total saat OFF)
   const [camPower, setCamPower] = useState<CamStatus | null>(null);
@@ -319,9 +331,10 @@ export default function ControllerPage() {
     return () => send({ type: "move", dir: "stop" });
   }, [send]);
 
-  // Controller hanya boleh dipakai saat robot terhubung. Koneksi dashboard
-  // saja tidak cukup: ESP32 Dev (bukan hanya kamera) harus online.
-  if (!connected || controllerOnline === false) {
+  // Halaman controller boleh dibuka saat CAM online (deviceOnline). Kontrol
+  // gerak/servo tetap menunggu ESP32 Dev; tombol relay harus bisa dipakai agar
+  // suplai Dev menyala lebih dulu.
+  if (!connected || deviceOnline === false) {
     return (
       <>
         {notice && <CommandNotice message={notice} onClose={clearNotice} />}
@@ -329,7 +342,7 @@ export default function ControllerPage() {
           feature="controller"
           description={
             connected
-              ? "ESP32 Dev (controller) terputus. Kamera mungkin masih online, tetapi tuas, servo, dan probe hanya bisa dikendalikan lewat ESP32 Dev. Nyalakan/periksa robot lalu hubungkan ulang."
+              ? "Belum ada perangkat yang terhubung. Nyalakan ESP32-CAM (relay daya) agar halaman ini bisa dipakai menyalakan robot, lalu hubungkan ulang."
               : "Tuas gerak, servo, dan kontrol kamera hanya aktif setelah robot terhubung. Controller tetap terkunci agar tidak ada perintah yang dikirim dari sesi yang belum aman."
           }
         />
@@ -380,7 +393,21 @@ export default function ControllerPage() {
           </p>
         </header>
 
-        {!robotOn && (
+        {!devOnline && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-aqua/25 bg-aqua/[0.08] px-4 py-3 text-xs leading-relaxed text-aqua-light">
+            <Bot className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p>
+              <strong className="font-semibold">
+                ESP32 Dev (controller) belum menyala.
+              </strong>{" "}
+              {camOnline
+                ? "Tekan Nyalakan pada kartu daya robot agar relay memberi suplai ke ESP32 Dev. Tuas, servo, probe, dan mode aktif otomatis setelah Dev terhubung."
+                : "Pastikan ESP32-CAM online, lalu nyalakan relay daya dari halaman ini agar ESP32 Dev ikut hidup."}
+            </p>
+          </div>
+        )}
+
+        {devOnline && !robotOn && (
           <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-alert/25 bg-alert/[0.08] px-4 py-3 text-xs leading-relaxed text-danger-text">
             <ShieldAlert
               className="mt-0.5 size-4 shrink-0"
@@ -461,7 +488,7 @@ export default function ControllerPage() {
                 </span>
               </div>
               <div className="mt-3 flex flex-1 flex-col items-center justify-center">
-                <AnalogStick onMove={onMove} disabled={autoActive} />
+                <AnalogStick onMove={onMove} disabled={controlsDisabled} />
               </div>
             </div>
 
@@ -500,7 +527,7 @@ export default function ControllerPage() {
                   onChange={(angle) => setAngle(2, angle)}
                   onCommit={(angle) => commitAngle(2, angle)}
                   onDragStart={beginServoDrag}
-                  disabled={autoActive}
+                  disabled={controlsDisabled}
                 />
               </div>
 
@@ -523,7 +550,7 @@ export default function ControllerPage() {
                     max={180}
                     step={1}
                     value={angles[0]}
-                    disabled={autoActive}
+                    disabled={controlsDisabled}
                     onChange={(e) => setAngle(0, Number(e.target.value))}
                     onPointerDown={beginServoDrag}
                     onPointerUp={(e) =>
@@ -540,7 +567,7 @@ export default function ControllerPage() {
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      disabled={autoActive}
+                      disabled={controlsDisabled}
                       onClick={() => stepCamera("up")}
                       className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
@@ -549,7 +576,7 @@ export default function ControllerPage() {
                     </button>
                     <button
                       type="button"
-                      disabled={autoActive}
+                      disabled={controlsDisabled}
                       onClick={() => stepCamera("down")}
                       className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
@@ -580,7 +607,7 @@ export default function ControllerPage() {
                     max={180}
                     step={1}
                     value={angles[1]}
-                    disabled={autoActive}
+                    disabled={controlsDisabled}
                     onChange={(e) => setAngle(1, Number(e.target.value))}
                     onPointerDown={beginServoDrag}
                     onPointerUp={(e) =>
@@ -597,7 +624,7 @@ export default function ControllerPage() {
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      disabled={autoActive}
+                      disabled={controlsDisabled}
                       onClick={() => stepCamera("left")}
                       className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
@@ -609,7 +636,7 @@ export default function ControllerPage() {
                     </button>
                     <button
                       type="button"
-                      disabled={autoActive}
+                      disabled={controlsDisabled}
                       onClick={() => stepCamera("right")}
                       className="flex items-center justify-center gap-1.5 rounded-xl border border-mist/10 bg-teal-800/80 px-2 py-2 text-xs font-semibold text-mist transition-colors hover:border-aqua/40 hover:bg-teal-700 disabled:opacity-40"
                     >
@@ -673,8 +700,9 @@ export default function ControllerPage() {
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 type="button"
+                disabled={!devOnline}
                 onClick={() => changeMode("manual")}
-                className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors ${
+                className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   !autoActive
                     ? "border-teal-300/40 bg-teal-500/20 text-teal-100"
                     : "border-mist/10 bg-navy/40 text-mist/60 hover:border-mist/25 hover:text-mist"
@@ -685,8 +713,9 @@ export default function ControllerPage() {
               </button>
               <button
                 type="button"
+                disabled={!devOnline}
                 onClick={() => changeMode("auto")}
-                className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors ${
+                className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   autoActive
                     ? "border-aqua/50 bg-aqua/15 text-aqua-light"
                     : "border-mist/10 bg-navy/40 text-mist/60 hover:border-mist/25 hover:text-mist"
@@ -766,7 +795,7 @@ export default function ControllerPage() {
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={mappingBusy}
+                disabled={mappingBusy || !devOnline}
                 onClick={() => mappingInput.current?.click()}
                 className="flex items-center gap-2 rounded-full bg-aqua px-4 py-2 text-sm font-bold text-navy transition-colors hover:bg-aqua-light disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -780,7 +809,7 @@ export default function ControllerPage() {
               {mapping && (
                 <button
                   type="button"
-                  disabled={mappingBusy}
+                  disabled={mappingBusy || !devOnline}
                   onClick={() => void onDeleteMapping()}
                   className="flex items-center gap-2 rounded-full border border-alert/40 px-4 py-2 text-sm font-semibold text-danger-text transition-colors hover:bg-alert/10 disabled:opacity-50"
                 >

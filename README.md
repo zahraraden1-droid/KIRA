@@ -191,7 +191,8 @@ Buka <http://localhost:3000>, klik **Hubungkan robot**, masukkan `ROBOT_PASSWORD
 
 - Backend/robot harus memakai host yang bisa dijangkau browser. Kalau diuji dari HP, ganti `localhost` dengan IP laptop dan sesuaikan `CORS_ORIGINS`.
 - `NEXT_PUBLIC_API_URL` wajib diisi dan ikut tertanam saat `npm run build`. Jika kosong, tombol **Hubungkan robot** nonaktif dan UI menampilkan peringatan konfigurasi.
-- Controller dan Kamera terkunci sampai robot terhubung.
+- Controller dan Kamera terkunci sampai minimal satu perangkat (ESP32-CAM atau Dev) terhubung.
+- Halaman Controller tetap terbuka saat **hanya ESP32-CAM online** supaya relay daya bisa dinyalakan lebih dulu (relay CAM memberi suplai ke ESP32 Dev). Selama Dev belum online, tuas, servo, probe, mode, dan mapping nonaktif; semuanya aktif otomatis setelah `controllerOnline` menjadi `true`. Perintah yang tetap dikirim akan dibalas `error` oleh server, bukan `ack`.
 
 ---
 
@@ -609,6 +610,7 @@ ESP32-CAM mengendalikan modul relay 2 channel dengan **satu perintah** `{"type":
 - ON: relay controller menyala dulu, relay L298N menyusul `RELAY_L298N_DELAY_MS` (1,5 dtk) supaya motor tidak berkedut saat controller booting. OFF: L298N dimatikan dulu, lalu controller, langsung.
 - Saat boot atau CAM reboot, kedua relay **MATI** (aman). Status dilaporkan lewat `ai_status.power` dan tampil di website.
 - Hindari GPIO12 (strapping flash) dan GPIO16 (PSRAM) untuk relay.
+- Relay IN1 juga menjadi sumber suplai ESP32 Dev. Saat relay OFF, Dev tidak punya daya dan `controllerOnline` bernilai `false`; itu normal, bukan kerusakan. Nyalakan relay dari halaman Controller (cukup CAM online), tunggu Dev boot dan mengirim `hello`, lalu kontrol gerak/servo/mode/mapping aktif kembali.
 
 ### Debug kamera realtime (`/camera`)
 

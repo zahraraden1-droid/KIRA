@@ -165,7 +165,6 @@ class WebSocketRobotClient implements RobotClient {
         let msg: {
           type?: string;
           deviceOnline?: boolean;
-          controllerOnline?: boolean;
           message?: string;
           telemetry?: RobotTelemetry;
           snapshot?: SnapshotPayload;
@@ -193,19 +192,13 @@ class WebSocketRobotClient implements RobotClient {
           if (msg.deviceOnline === false) {
             finish(
               new Error(
-                "Server aktif, tapi robot belum terhubung. Nyalakan ESP32 lalu coba lagi."
+                "Server aktif, tapi belum ada perangkat yang terhubung. Nyalakan ESP32-CAM lalu coba lagi."
               )
             );
             return;
           }
-          if (msg.controllerOnline === false) {
-            finish(
-              new Error(
-                "Kamera online, tetapi ESP32 Dev (controller) belum terhubung. Nyalakan/periksa robot lalu coba lagi."
-              )
-            );
-            return;
-          }
+          // ESP32 Dev boleh belum online: halaman controller tetap dibuka agar
+          // relay daya (dikendalikan ESP32-CAM) bisa dinyalakan lebih dulu.
           finish();
           return;
         }

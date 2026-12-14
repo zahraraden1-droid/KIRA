@@ -28,6 +28,12 @@ interface RobotContextValue {
    * null = backend lama yang belum mengirim flag ini.
    */
   controllerOnline: boolean | null;
+  /**
+   * true bila ada perangkat (ESP32-CAM atau Dev) yang terhubung ke server.
+   * Halaman controller tetap boleh dibuka saat hanya CAM online supaya relay
+   * bisa dinyalakan; null = backend lama yang belum mengirim flag ini.
+   */
+  deviceOnline: boolean | null;
   /** Pesan terakhir dari server, mis. perintah ditolak karena controller offline. */
   notice: string | null;
   clearNotice: () => void;
@@ -44,6 +50,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [telemetry, setTelemetry] = useState<RobotTelemetry | null>(null);
   const [controllerOnline, setControllerOnline] = useState<boolean | null>(null);
+  const [deviceOnline, setDeviceOnline] = useState<boolean | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const statusRef = useRef<ConnectionStatus>("disconnected");
 
@@ -57,6 +64,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       updateStatus("disconnected");
       setTelemetry(null);
       setControllerOnline(null);
+      setDeviceOnline(null);
       setNotice(null);
     });
   }, [updateStatus]);
@@ -69,6 +77,9 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       robotClient.onMessage((msg) => {
         if (typeof msg.controllerOnline === "boolean") {
           setControllerOnline(msg.controllerOnline);
+        }
+        if (typeof msg.deviceOnline === "boolean") {
+          setDeviceOnline(msg.deviceOnline);
         }
         if (msg.type === "error" && typeof msg.message === "string") {
           setNotice(msg.message);
@@ -109,6 +120,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
     updateStatus("disconnected");
     setTelemetry(null);
     setControllerOnline(null);
+    setDeviceOnline(null);
     setNotice(null);
   }, [updateStatus]);
 
@@ -128,6 +140,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       error,
       telemetry,
       controllerOnline,
+      deviceOnline,
       notice,
       clearNotice,
       connect,
@@ -140,6 +153,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       error,
       telemetry,
       controllerOnline,
+      deviceOnline,
       notice,
       clearNotice,
       connect,
