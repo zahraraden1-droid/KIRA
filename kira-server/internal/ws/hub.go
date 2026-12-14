@@ -350,10 +350,10 @@ func (h *Hub) BroadcastMapping(raw []byte) {
 	h.sendToControllers(msg)
 }
 
-// BroadcastMappingClear memberi tahu device bahwa mapping dihapus.
+// BroadcastMappingClear memberi tahu controller bahwa mapping dihapus.
 func (h *Hub) BroadcastMappingClear() {
 	msg, _ := json.Marshal(map[string]any{"type": "mapping_clear"})
-	h.sendToDevices(msg)
+	h.sendToControllers(msg)
 	h.broadcast(map[string]any{"type": "mapping_clear"})
 }
 
@@ -400,15 +400,19 @@ func (h *Hub) sendToControllers(data []byte) int {
 	return len(targets)
 }
 
-func (h *Hub) sendToDevices(data []byte) int {
+// sendToCam mengirim data hanya ke device kamera (ESP32-CAM). Perintah
+// relay/preview/AI tidak ada gunanya dikirim ke controller.
+func (h *Hub) sendToCam(data []byte) int {
 	h.mu.RLock()
 	targets := make([]*Client, 0, len(h.devices))
-	for _, d := range h.devices {
-		targets = append(targets, d)
+	for deviceID, c := range h.devices {
+		if isCamKind(h.deviceInfo[deviceID].Kind) {
+			targets = append(targets, c)
+		}
 	}
 	h.mu.RUnlock()
-	for _, d := range targets {
-		d.enqueueRaw(data)
+	for _, c := range targets {
+		c.enqueueRaw(data)
 	}
 	return len(targets)
 }
@@ -500,8 +504,24 @@ func (h *Hub) handleDashboard(c *Client, data []byte, typ string) {
 		return
 	}
 
-	if h.sendToDevices(out) == 0 {
-		c.enqueue(map[string]any{"type": "error", "message": "Robot sedang offline. Periksa koneksi ESP32."})
+	// Relay, preview, dan AI hanya ditangani ESP32-CAM. Gerak, servo, probe,
+	// kamera, dan mode hanya ditangani ESP32 Dev. Jangan pernah mengirim
+	// perintah gerak ke CAM lalu menganggapnya terkirim: dulu CAM yang online
+	// membuat dashboard menerima ack padahal robot tidak menerima apa pun.
+	camCmd := typ == "ai" || typ == "capture" || typ == "preview" ||
+		typ == "cam" || typ == "power"
+	var forwarded int
+	if camCmd {
+		forwarded = h.sendToCam(out)
+	} else {
+		forwarded = h.sendToControllers(out)
+	}
+	if forwarded == 0 {
+		message := "ESP32 Dev (controller) belum terhubung. Periksa daya dan koneksi robot."
+		if camCmd {
+			message = "ESP32-CAM belum terhubung. Periksa daya dan koneksi kamera."
+		}
+		c.enqueue(map[string]any{"type": "error", "id": cmdID, "message": message})
 		return
 	}
 	c.enqueue(map[string]any{"type": "ack", "id": cmdID, "forwarded": true})

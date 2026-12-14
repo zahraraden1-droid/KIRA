@@ -29,6 +29,7 @@ import ProbeControl from "@/components/controller/ProbeControl";
 import RobotSchematic from "@/components/controller/RobotSchematic";
 import ProximityMeter from "@/components/ProximityMeter";
 import RobotLock from "@/components/RobotLock";
+import CommandNotice from "@/components/CommandNotice";
 import { describeCommand } from "@/lib/format";
 import {
   API_URL,
@@ -62,7 +63,8 @@ const clampAngle = (value: number) =>
   Math.min(180, Math.max(0, Math.round(value)));
 
 export default function ControllerPage() {
-  const { status, send, telemetry, controllerOnline } = useRobot();
+  const { status, send, telemetry, controllerOnline, notice, clearNotice } =
+    useRobot();
   const [log, setLog] = useState<LogEntry[]>([]);
   const [target, setTarget] = useState("*");
   const [aiArmed, setAiArmed] = useState(false);
@@ -321,19 +323,23 @@ export default function ControllerPage() {
   // saja tidak cukup: ESP32 Dev (bukan hanya kamera) harus online.
   if (!connected || controllerOnline === false) {
     return (
-      <RobotLock
-        feature="controller"
-        description={
-          connected
-            ? "ESP32 Dev (controller) terputus. Kamera mungkin masih online, tetapi tuas, servo, dan probe hanya bisa dikendalikan lewat ESP32 Dev. Nyalakan/periksa robot lalu hubungkan ulang."
-            : "Tuas gerak, servo, dan kontrol kamera hanya aktif setelah robot terhubung. Controller tetap terkunci agar tidak ada perintah yang dikirim dari sesi yang belum aman."
-        }
-      />
+      <>
+        {notice && <CommandNotice message={notice} onClose={clearNotice} />}
+        <RobotLock
+          feature="controller"
+          description={
+            connected
+              ? "ESP32 Dev (controller) terputus. Kamera mungkin masih online, tetapi tuas, servo, dan probe hanya bisa dikendalikan lewat ESP32 Dev. Nyalakan/periksa robot lalu hubungkan ulang."
+              : "Tuas gerak, servo, dan kontrol kamera hanya aktif setelah robot terhubung. Controller tetap terkunci agar tidak ada perintah yang dikirim dari sesi yang belum aman."
+          }
+        />
+      </>
     );
   }
 
   return (
     <div className="relative overflow-hidden">
+      {notice && <CommandNotice message={notice} onClose={clearNotice} />}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-40 top-0 size-[420px] rounded-full bg-teal-500/20 blur-[130px]"

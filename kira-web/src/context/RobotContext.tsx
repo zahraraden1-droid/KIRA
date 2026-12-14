@@ -28,6 +28,9 @@ interface RobotContextValue {
    * null = backend lama yang belum mengirim flag ini.
    */
   controllerOnline: boolean | null;
+  /** Pesan terakhir dari server, mis. perintah ditolak karena controller offline. */
+  notice: string | null;
+  clearNotice: () => void;
   connect: (password: string) => Promise<boolean>;
   disconnect: () => void;
   resetError: () => void;
@@ -41,6 +44,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [telemetry, setTelemetry] = useState<RobotTelemetry | null>(null);
   const [controllerOnline, setControllerOnline] = useState<boolean | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const statusRef = useRef<ConnectionStatus>("disconnected");
 
   const updateStatus = useCallback((next: ConnectionStatus) => {
@@ -53,6 +57,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       updateStatus("disconnected");
       setTelemetry(null);
       setControllerOnline(null);
+      setNotice(null);
     });
   }, [updateStatus]);
 
@@ -65,14 +70,27 @@ export function RobotProvider({ children }: { children: ReactNode }) {
         if (typeof msg.controllerOnline === "boolean") {
           setControllerOnline(msg.controllerOnline);
         }
+        if (msg.type === "error" && typeof msg.message === "string") {
+          setNotice(msg.message);
+        }
       }),
     []
   );
+
+  // Pemberitahuan perintah hilang otomatis supaya tidak menutupi UI.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 6000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const clearNotice = useCallback(() => setNotice(null), []);
 
   const connect = useCallback(
     async (password: string) => {
       updateStatus("connecting");
       setError(null);
+      setNotice(null);
       try {
         await robotClient.connect(password);
         updateStatus("connected");
@@ -91,6 +109,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
     updateStatus("disconnected");
     setTelemetry(null);
     setControllerOnline(null);
+    setNotice(null);
   }, [updateStatus]);
 
   const resetError = useCallback(() => {
@@ -109,6 +128,8 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       error,
       telemetry,
       controllerOnline,
+      notice,
+      clearNotice,
       connect,
       disconnect,
       resetError,
@@ -119,6 +140,8 @@ export function RobotProvider({ children }: { children: ReactNode }) {
       error,
       telemetry,
       controllerOnline,
+      notice,
+      clearNotice,
       connect,
       disconnect,
       resetError,

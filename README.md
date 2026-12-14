@@ -545,10 +545,16 @@ Monitor seperti di bagian [7](#7-konfigurasi-firmware).
 
 Server membalas `{"type":"ack","id":"...","forwarded":true}` atau `{"type":"error","message":"..."}`.
 
+Perintah `move`, `probe`, `camera`, `servo`, dan `mode` hanya diteruskan ke
+**ESP32 Dev**. Perintah `power`, `ai`, `capture`, `preview`, dan `cam` hanya
+diteruskan ke **ESP32-CAM**. Kalau perangkat tujuan sedang offline, server
+membalas `error` (bukan `ack`), jadi dashboard tidak lagi menganggap perintah
+terkirim hanya karena kamera masih online.
+
 ### Server → dashboard
 
 ```json
-{"type":"ready","deviceOnline":true,"deviceId":"kira-01-dev","telemetry":{...}}
+{"type":"ready","deviceOnline":true,"controllerOnline":true,"deviceId":"kira-01-dev","telemetry":{...}}
 {"type":"device_status","deviceId":"kira-01-cam","online":true}
 {"type":"telemetry","telemetry":{...},"deviceOnline":true}
 {"type":"mapping_updated"}
