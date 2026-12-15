@@ -181,6 +181,13 @@ def parse_json_list(raw):
 
 
 def read_image():
+    # ESP32-CAM sends its JPEG buffer directly to avoid a second copy in RAM.
+    if request.mimetype == 'image/jpeg':
+        try:
+            return Image.open(io.BytesIO(request.get_data(cache=False))).convert('RGB')
+        except (OSError, ValueError) as exc:
+            raise ValueError('JPEG tidak valid') from exc
+
     f = request.files.get('file')
     if f is not None:
         try:

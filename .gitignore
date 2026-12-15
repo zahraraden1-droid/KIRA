@@ -1,8 +1,11 @@
 ESP32CAMVision/build/
 
-# Firmware lokal — berisi DEVICE_TOKEN, ROBOFLOW_API_KEY, dan WIFI_PASS.
-# Jangan pernah di-commit; simpan hanya di mesin pengembang.
+# Rahasia dan hasil kompilasi ESP32-CAM
+ESP32CAMVision/secrets.h
+ESP32CAMVision/*.bak
+ESP32CAMVision/*.ino.cpp
 ESP32CAMVision/*.ino
+!ESP32CAMVision/ESP32CAMVision.ino
 ESP32DevController/*.ino
 
 # File environment berisi kredensial.

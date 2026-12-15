@@ -346,7 +346,8 @@ func (a *API) uploadSnapshot(w http.ResponseWriter, r *http.Request) {
 
 	// Analisis AI berjalan di background supaya upload dari ESP32-CAM tidak
 	// menunggu (timeout firmware 15 detik). Hasilnya disiarkan ulang dengan id sama.
-	if a.cfg.AIServiceURL != "" {
+	// ESP32-CAM sudah mengirim hasil /predict lokal bersama foto ini.
+	if a.cfg.AIServiceURL != "" && r.Header.Get("X-Kira-Inference") != "local" {
 		go a.analyzeSnapshot(snap, img)
 	}
 	a.log.Info("snapshot baru", "id", snap.ID, "class", snap.Class, "hash", snap.Hash, "bytes", len(img), "device", snap.DeviceID)
